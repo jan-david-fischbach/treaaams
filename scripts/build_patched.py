@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+"""
+scripts/build_patched.py
+========================
+Fetch the upstream treams source at a pinned version, apply all .patch files
+from the patches/ directory in order, then drive a ``pip install`` (or editable
+install) of *this* derivative package.
+
+Usage
+-----
+    # Normal (compiled) install into the active venv / uv environment:
+    python scripts/build_patched.py
+
+    # Editable install (recommended for development):
+    python scripts/build_patched.py --editable
+
+    # Pin a different upstream version:
+    python scripts/build_patched.py --version 0.4.5
+
+    # Skip re-fetching if _build/ already exists (faster iteration):
+    python scripts/build_patched.py --editable --no-fetch
+
+Environment
+-----------
+The script exports ``TREAMS_SRC`` before invoking pip so that setup.py can
+locate the patched source tree.
+"""
+
+import argparse
+import os
+import shutil
+import subprocess
+import sys
+import tarfile
+import urllib.request
+from pathlib import Path
+
+# ---------------------------------------------------------------------------
+# Configuration
+# ---------------------------------------------------------------------------
+REPO = "https://github.com/tfp-photonics/treams"
+DEFAULT_VERSION = "0.4.6"          # ← bump when you want to track a new release
+BUILD_DIR = Path("_build")
+PATCHES_DIR = Path("patches")
+
+# ---------------------------------------------------------------------------
+# Helpers
+# ---------------------------------------------------------------------------
+
+def run(cmd: list[str], **kw):
+    """Run a subprocess, raise on failure."""
+    print(f"  $ {' '.join(str(c) for c in cmd)}")
+    subprocess.run(cmd, check=True, **kw)
+
+
+def fetch_source(version: str) -> Path:
+    """Download the upstream tarball and extract it into _build/treams_src."""
+    tarball_url = f"{REPO}/archive/refs/tags/v{version}.tar.gz"
+    dest_dir = BUILD_DIR / "treams_src"
+
+    if dest_dir.exists():
+        print(f"[fetch] Removing old source tree at {dest_dir}")
+        shutil.rmtree(dest_dir)
+
+    tarball_path = BUILD_DIR / f"treams-{version}.tar.gz"
+    BUILD_DIR.mkdir(parents=True, exist_ok=True)
+
+    print(f"[fetch] Downloading treams {version} from GitHub …")
+    urllib.request.urlretrieve(tarball_url, tarball_path)
+
+    print(f"[fetch] Extracting to {dest_dir} …")
+    with tarfile.open(tarball_path) as tf:
+        # The top-level dir inside the tarball is "treams-<version>/"
+        members = tf.getmembers()
+        prefix = members[0].name.split("/")[0] + "/"
+        for member in members:
+            member.name = member.name.removeprefix(prefix)
+            if member.name:
+                tf.extract(member, dest_dir)
+
+    tarball_path.unlink()   # clean up the archive
+    print(f"[fetch] Source ready at {dest_dir}")
+    return dest_dir
+
+
+def apply_patches(src_dir: Path):
+    """Apply every .patch file in patches/ in lexicographic order."""
+    patches = sorted(PATCHES_DIR.glob("*.patch"))
+    if not patches:
+        print("[patch] No patch files found in patches/ — skipping.")
+        return
+
+    print(f"[patch] Applying {len(patches)} patch(es) …")
+    for patch in patches:
+        print(f"  Applying {patch.name} …")
+        # -p1 strips the leading a/ b/ that git diff adds
+        run(["patch", "-p1", "--directory", str(src_dir), "--input",
+             str(patch.resolve())])
+    print("[patch] All patches applied successfully.")
+
+
+def install(src_dir: Path, editable: bool):
+    """Install the derivative package with pip, pointing setup.py at src_dir."""
+    env = {**os.environ, "TREAMS_SRC": str(src_dir.resolve())}
+    pip = ["uv", "pip"]
+
+    if editable:
+        print("[install] Installing in editable mode …")
+        run(pip + ["install", "-e", ".", "--no-build-isolation"], env=env)
+    else:
+        print("[install] Building and installing …")
+        run(pip + ["install", ".", "--no-build-isolation"], env=env)
+
+
+# ---------------------------------------------------------------------------
+# CLI
+# ---------------------------------------------------------------------------
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--version", default=DEFAULT_VERSION,
+                        help="Upstream treams version tag (default: %(default)s)")
+    parser.add_argument("--editable", "-e", action="store_true",
+                        help="Install in editable (-e) mode")
+    parser.add_argument("--no-fetch", action="store_true",
+                        help="Skip downloading; reuse existing _build/treams_src/")
+    args = parser.parse_args()
+
+    src_dir = BUILD_DIR / "treams_src"
+
+    if args.no_fetch:
+        if not src_dir.exists():
+            sys.exit(f"ERROR: --no-fetch requested but {src_dir} does not exist.\n"
+                     "Run without --no-fetch first.")
+        print(f"[fetch] Skipping fetch, using existing {src_dir}")
+    else:
+        src_dir = fetch_source(args.version)
+
+    apply_patches(src_dir)
+    install(src_dir, editable=args.editable)
+
+    print("\n✓ Done.  Your derivative package is installed.")
+    print("  Import it as:  import creams")
+
+
+if __name__ == "__main__":
+    main()
