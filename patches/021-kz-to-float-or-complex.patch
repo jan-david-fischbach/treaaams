@@ -1,0 +1,13 @@
+diff --git a/_build/treams_src/src/creams/_core.py b/src/creams/_core.py
+index 3094db2..42f5d22 100644
+--- a/_build/treams_src/src/creams/_core.py
++++ b/src/creams/_core.py
+@@ -396,7 +396,7 @@ class CylindricalWaveBasis(BasisSet):
+             raise ValueError(f"invalid shape of positions {positions.shape}")
+ 
+         self.pidx, self.m, self.pol = [np.array(i, int) for i in (pidx, m, pol)]
+-        self.kz = np.array(kz, float)
++        self.kz = to_float_or_complex(kz)
+         self.kz.flags.writeable = False
+         for i, j in ((self.pidx, pidx), (self.m, m), (self.pol, pol)):
+             i.flags.writeable = False
