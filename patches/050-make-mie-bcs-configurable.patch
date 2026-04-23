@@ -1,0 +1,235 @@
+diff --git a/_build/treams_src/src/creams/coeffs.pyx b/src/creams/coeffs.pyx
+index 2666f8b..ab0edbc 100644
+--- a/_build/treams_src/src/creams/coeffs.pyx
++++ b/src/creams/coeffs.pyx
+@@ -23,21 +23,29 @@ cimport scipy.special.cython_special as sc
+ from libc.string cimport memcpy
+ from scipy.linalg.cython_blas cimport zgemm
+ from scipy.linalg.cython_lapack cimport zgesv
++from libc.math cimport pi
+ 
+ cimport creams.special.cython_special as cs
+-from creams.special._misc cimport double_complex, sqrt
+-
++cimport creams.config
++from creams.special._misc cimport double_complex, angled_sqrt
+ 
+ cdef extern from "<complex.h>" nogil:
+     double complex csqrt(double complex z)
+ 
++cdef number_t sqrt(number_t x) nogil:
++    return angled_sqrt(x, creams.config.BRANCH_CUT_SQRT_MIE_N)
++
++cdef number_t imp_sqrt(number_t x) nogil:
++    # square root used in the calculation of impedance
++    return angled_sqrt(x, creams.config.BRANCH_CUT_SQRT_MIE_Z)
++
+ cdef void _interface(long l, number_t x[2][2], number_t *z, double complex m[4][4]) nogil:
+     """Fill a matrix for the relation at a spherical interface.
+ 
+     Note:
+         The result is stored in column major order, because it is later processed with
+         Fortran routines.
+-
++        See expressions in thesis (eq. in apendix E and eq. 2.44)
+     Args:
+         l: Degree of the coefficient
+         x: Size parameters in the corresponding media, with the first dimension indexing
+@@ -51,8 +59,8 @@ cdef void _interface(long l, number_t x[2][2], number_t *z, double complex m[4][
+     cdef number_t psi[2][2]
+     cdef double complex chi[2][2]
+     cdef long i, j
+-    for i in range(2):
+-        for j in range(2):
++    for i in range(2): # side: 0-> no tilde (inside); 1-> tilde (outside)
++        for j in range(2): # helicity: 0->-; 1->+
+             sb[i][j] = sc.spherical_jn(l, x[i][j], 0)
+             sh[i][j] = cs.spherical_hankel1(l, x[i][j])
+             psi[i][j] = sc.spherical_jn(l, x[i][j], 1) + sb[i][j] / x[i][j]
+@@ -60,15 +68,15 @@ cdef void _interface(long l, number_t x[2][2], number_t *z, double complex m[4][
+     cdef double complex zs = (z[1] + z[0]) / (2j * z[0])
+     cdef double complex zd = (z[1] - z[0]) / (2j * z[0])
+     # Column major order! The actual matrix we have in mind is transposed here
+-    m[0][0] = (chi[1][0] * sb[0][0] - sh[1][0] * psi[0][0]) * zs * x[1][0] * x[1][0]
+-    m[1][0] = (chi[1][0] * sb[0][1] + sh[1][0] * psi[0][1]) * zd * x[1][0] * x[1][0]
+-    m[2][0] = (chi[1][0] * sh[0][0] - sh[1][0] * chi[0][0]) * zs * x[1][0] * x[1][0]
+-    m[3][0] = (chi[1][0] * sh[0][1] + sh[1][0] * chi[0][1]) * zd * x[1][0] * x[1][0]
+-
+-    m[0][1] = (chi[1][1] * sb[0][0] + sh[1][1] * psi[0][0]) * zd * x[1][1] * x[1][1]
+-    m[1][1] = (chi[1][1] * sb[0][1] - sh[1][1] * psi[0][1]) * zs * x[1][1] * x[1][1]
+-    m[2][1] = (chi[1][1] * sh[0][0] + sh[1][1] * chi[0][0]) * zd * x[1][1] * x[1][1]
+-    m[3][1] = (chi[1][1] * sh[0][1] - sh[1][1] * chi[0][1]) * zs * x[1][1] * x[1][1]
++    m[0][0] = ( chi[1][0] * sb[0][0] - sh[1][0] * psi[0][0]) * zs * x[1][0] * x[1][0]
++    m[1][0] = ( chi[1][0] * sb[0][1] + sh[1][0] * psi[0][1]) * zd * x[1][0] * x[1][0]
++    m[2][0] = ( chi[1][0] * sh[0][0] - sh[1][0] * chi[0][0]) * zs * x[1][0] * x[1][0]
++    m[3][0] = ( chi[1][0] * sh[0][1] + sh[1][0] * chi[0][1]) * zd * x[1][0] * x[1][0]
++ 
++    m[0][1] = ( chi[1][1] * sb[0][0] + sh[1][1] * psi[0][0]) * zd * x[1][1] * x[1][1]
++    m[1][1] = ( chi[1][1] * sb[0][1] - sh[1][1] * psi[0][1]) * zs * x[1][1] * x[1][1]
++    m[2][1] = ( chi[1][1] * sh[0][0] + sh[1][1] * chi[0][0]) * zd * x[1][1] * x[1][1]
++    m[3][1] = ( chi[1][1] * sh[0][1] - sh[1][1] * chi[0][1]) * zs * x[1][1] * x[1][1]
+ 
+     m[0][2] = (-psi[1][0] * sb[0][0] + sb[1][0] * psi[0][0]) * zs * x[1][0] * x[1][0]
+     m[1][2] = (-psi[1][0] * sb[0][1] - sb[1][0] * psi[0][1]) * zd * x[1][0] * x[1][0]
+@@ -81,7 +89,7 @@ cdef void _interface(long l, number_t x[2][2], number_t *z, double complex m[4][
+     m[3][3] = (-psi[1][1] * sh[0][1] + sb[1][1] * chi[0][1]) * zs * x[1][1] * x[1][1]
+ 
+ 
+-cdef void _innermost_interface(long l, number_t x[2][2], number_t *z, double complex m[2][4]) nogil:
++cdef void _innermost_interface(long l, number_t x[2][2], number_t *z, double complex m[2][4]) nogil: 
+     """Fill a matrix for the relation at the innermost spherical interface.
+ 
+     This function is essentially the same as `_interface` but neglecting the singular
+@@ -113,11 +121,11 @@ cdef void _innermost_interface(long l, number_t x[2][2], number_t *z, double com
+     cdef double complex zs = (z[1] + z[0]) / (2j * z[0])
+     cdef double complex zd = (z[1] - z[0]) / (2j * z[0])
+     # Column major order! The actual matrix we have in mind is transposed here
+-    m[0][0] = (chi[1][0] * sb[0][0] - sh[1][0] * psi[0][0]) * zs * x[1][0] * x[1][0]
+-    m[1][0] = (chi[1][0] * sb[0][1] + sh[1][0] * psi[0][1]) * zd * x[1][0] * x[1][0]
+-
+-    m[0][1] = (chi[1][1] * sb[0][0] + sh[1][1] * psi[0][0]) * zd * x[1][1] * x[1][1]
+-    m[1][1] = (chi[1][1] * sb[0][1] - sh[1][1] * psi[0][1]) * zs * x[1][1] * x[1][1]
++    m[0][0] = ( chi[1][0] * sb[0][0] - sh[1][0] * psi[0][0]) * zs * x[1][0] * x[1][0]
++    m[1][0] = ( chi[1][0] * sb[0][1] + sh[1][0] * psi[0][1]) * zd * x[1][0] * x[1][0]
++ 
++    m[0][1] = ( chi[1][1] * sb[0][0] + sh[1][1] * psi[0][0]) * zd * x[1][1] * x[1][1]
++    m[1][1] = ( chi[1][1] * sb[0][1] - sh[1][1] * psi[0][1]) * zs * x[1][1] * x[1][1]
+ 
+     m[0][2] = (-psi[1][0] * sb[0][0] + sb[1][0] * psi[0][0]) * zs * x[1][0] * x[1][0]
+     m[1][2] = (-psi[1][0] * sb[0][1] - sb[1][0] * psi[0][1]) * zd * x[1][0] * x[1][0]
+@@ -126,7 +134,7 @@ cdef void _innermost_interface(long l, number_t x[2][2], number_t *z, double com
+     m[1][3] = (-psi[1][1] * sb[0][1] + sb[1][1] * psi[0][1]) * zs * x[1][1] * x[1][1]
+ 
+ 
+-cdef void _mie(long l, double *x, number_t *epsilon, number_t *mu, number_t *kappa, long n, double complex res[2][2]) nogil:
++cdef void _mie(long l, number_t *x, number_t *epsilon, number_t *mu, number_t *kappa, long n, double complex res[2][2]) nogil:
+     """Calculate the mie coefficients for degree l."""
+     cdef double complex mfull[4][4]
+     cdef double complex mtmp[2][4]  # Column major
+@@ -138,11 +146,11 @@ cdef void _mie(long l, double *x, number_t *epsilon, number_t *mu, number_t *kap
+     cdef int two = 2, four = 4
+     cdef double complex zone = 1, zzero = 0
+     nr[1] = sqrt(epsilon[0] * mu[0])
+-    z[1] = sqrt(mu[0] / epsilon[0])
++    z[1] = imp_sqrt(mu[0] / epsilon[0])
+     cdef long i
+     for i in range(n):
+         z[0] = z[1]
+-        z[1] = sqrt(mu[i + 1] / epsilon[i + 1])
++        z[1] = imp_sqrt(mu[i + 1] / epsilon[i + 1])
+         nr[0] = nr[1]
+         nr[1] = sqrt(epsilon[i + 1] * mu[i + 1])
+         xn[0][0] = x[i] * (nr[0] - kappa[i])
+@@ -168,7 +176,7 @@ cdef void loop_mie_d(char **args, np.npy_intp *dims, np.npy_intp *steps, void *d
+     cdef double epsilon[20]
+     cdef double mu[20]
+     cdef double kappa[20]
+-    cdef double x[19]
++    cdef double x[19] 
+     cdef void *func = <void*>data
+     cdef char *ip0 = args[0]
+     cdef char *ip1 = args[1]
+@@ -185,7 +193,7 @@ cdef void loop_mie_d(char **args, np.npy_intp *dims, np.npy_intp *steps, void *d
+         epsilon[dims[1]] = (<double*>(ip2 + dims[1] * steps[7]))[0]
+         mu[dims[1]] = (<double*>(ip3 + dims[1] * steps[8]))[0]
+         kappa[dims[1]] = (<double*>(ip4 + dims[1] * steps[9]))[0]
+-        (<void (*)(long, double*, double*, double*, double*, long, double complex[2][2]) nogil>func)(<long>(<long*>ip0)[0], x, epsilon, mu, kappa, dims[1], res)
++        (<void (*)(long, double*, double*, double*, double*, long, double complex[2][2]) nogil>func)(<long>(<long*>ip0)[0], x, epsilon, mu, kappa, dims[1], res) 
+         for j in range(2):
+             (<double complex*>(op0 + j * steps[10]))[0] = res[j][0]
+             (<double complex*>(op0 + j * steps[10] + steps[11]))[0] = res[j][1]
+@@ -202,7 +210,7 @@ cdef void loop_mie_D(char **args, np.npy_intp *dims, np.npy_intp *steps, void *d
+     cdef double complex epsilon[20]
+     cdef double complex mu[20]
+     cdef double complex kappa[20]
+-    cdef double x[19]
++    cdef double complex x[19]
+     cdef void *func = <void*>data
+     cdef char *ip0 = args[0]
+     cdef char *ip1 = args[1]
+@@ -212,14 +220,14 @@ cdef void loop_mie_D(char **args, np.npy_intp *dims, np.npy_intp *steps, void *d
+     cdef char *op0 = args[5]
+     for i in range(n):
+         for j in range(dims[1]):
+-            x[j] = (<double*>(ip1 + j * steps[6]))[0]
++            x[j] = (<double complex*>(ip1 + j * steps[6]))[0]
+             epsilon[j] = (<double complex*>(ip2 + j * steps[7]))[0]
+             mu[j] = (<double complex*>(ip3 + j * steps[8]))[0]
+             kappa[j] = (<double complex*>(ip4 + j * steps[9]))[0]
+         epsilon[dims[1]] = (<double complex*>(ip2 + dims[1] * steps[7]))[0]
+         mu[dims[1]] = (<double complex*>(ip3 + dims[1] * steps[8]))[0]
+         kappa[dims[1]] = (<double complex*>(ip4 + dims[1] * steps[9]))[0]
+-        (<void (*)(long, double*, double complex*, double complex*, double complex*, long, double complex[2][2]) nogil>func)(<long>(<long*>ip0)[0], x, epsilon, mu, kappa, dims[1], res)
++        (<void (*)(long, double complex*, double complex*, double complex*, double complex*, long, double complex[2][2]) nogil>func)(<long>(<long*>ip0)[0], x, epsilon, mu, kappa, dims[1], res)
+         for j in range(2):
+             (<double complex*>(op0 + j * steps[10]))[0] = res[j][0]
+             (<double complex*>(op0 + j * steps[10] + steps[11]))[0] = res[j][1]
+@@ -246,7 +254,7 @@ gufunc_mie_types[3] = <char>np.NPY_DOUBLE
+ gufunc_mie_types[4] = <char>np.NPY_DOUBLE
+ gufunc_mie_types[5] = <char>np.NPY_CDOUBLE
+ gufunc_mie_types[6] = <char>np.NPY_LONG
+-gufunc_mie_types[7] = <char>np.NPY_DOUBLE
++gufunc_mie_types[7] = <char>np.NPY_CDOUBLE
+ gufunc_mie_types[8] = <char>np.NPY_CDOUBLE
+ gufunc_mie_types[9] = <char>np.NPY_CDOUBLE
+ gufunc_mie_types[10] = <char>np.NPY_CDOUBLE
+@@ -456,7 +464,7 @@ cdef void _fill_cyl(long m, double complex kz, double complex ks[2], double rho,
+     cdef double complex hz[2]
+     cdef long i
+     for i in range(2):
+-        krho = csqrt(ks[i] * ks[i] - kz * kz)
++        krho = sqrt(ks[i] * ks[i] - kz * kz)
+         x = krho * rho
+         jphi[i] = -krho * sc.jv(m, x) / ks[i]
+         jz[i] = -kz * m * sc.jv(m, x) / (ks[i] * x) + cs.jv_d(m, x) * (1 - 2 * i)
+@@ -480,7 +488,7 @@ cdef void _fill_cyl_init(long m, double complex kz, double complex ks[2], double
+     cdef double complex jz[2]
+     cdef long i
+     for i in range(2):
+-        krho = csqrt(ks[i] * ks[i] - kz * kz)
++        krho = sqrt(ks[i] * ks[i] - kz * kz)
+         x = krho * rho
+         jphi[i] = -krho * sc.jv(m, x) / ks[i]
+         jz[i] = -kz * m * sc.jv(m, x) / (ks[i] * x) + cs.jv_d(m, x) * (1 - 2 * i)
+@@ -492,7 +500,7 @@ cdef void _fill_cyl_init(long m, double complex kz, double complex ks[2], double
+         res[i][2] = jphi[i] * (2 * i - 1) / z
+         res[i][3] = jz[i] * (2 * i - 1) / z
+ 
+-cdef void _mie_cyl(double kz, long m, double k0, double *radii, double complex *epsilon, double complex *mu, double complex *kappa, long n, double complex res[2][2]) nogil:
++cdef void _mie_cyl(double complex kz, long m, double complex k0, double *radii, double complex *epsilon, double complex *mu, double complex *kappa, long n, double complex res[2][2]) nogil:
+     cdef double complex mfull[4][4]
+     cdef double complex mtmp[2][4]
+     cdef double complex mres[2][4]  # Column major
+@@ -549,7 +557,7 @@ cdef void loop_mie_cyl_D(char **args, np.npy_intp *dims, np.npy_intp *steps, voi
+         epsilon[dims[1]] = (<double complex*>(ip4 + dims[1] * steps[9]))[0]
+         mu[dims[1]] = (<double complex*>(ip5 + dims[1] * steps[10]))[0]
+         kappa[dims[1]] = (<double complex*>(ip6 + dims[1] * steps[11]))[0]
+-        (<void (*)(double, long, double, double*, double complex*, double complex*, double complex*, long, double complex[2][2]) nogil>func)(<double>(<double*>ip0)[0], <long>(<long*>ip1)[0], <double>(<double*>ip2)[0], radii, epsilon, mu, kappa, dims[1], res)
++        (<void (*)(double complex, long, double complex, double*, double complex*, double complex*, double complex*, long, double complex[2][2]) nogil>func)(<double complex>(<double complex*>ip0)[0], <long>(<long*>ip1)[0], <double complex>(<double complex*>ip2)[0], radii, epsilon, mu, kappa, dims[1], res)
+         for j in range(2):
+             (<double complex*>(op0 + j * steps[12]))[0] = res[j][0]
+             (<double complex*>(op0 + j * steps[12] + steps[13]))[0] = res[j][1]
+@@ -567,9 +575,9 @@ cdef void *gufunc_mie_cyl_data[1]
+ cdef char gufunc_mie_cyl_types[8]
+ 
+ gufunc_mie_cyl_loops[0] = <np.PyUFuncGenericFunction>loop_mie_cyl_D
+-gufunc_mie_cyl_types[0] = <char>np.NPY_DOUBLE
++gufunc_mie_cyl_types[0] = <char>np.NPY_CDOUBLE
+ gufunc_mie_cyl_types[1] = <char>np.NPY_LONG
+-gufunc_mie_cyl_types[2] = <char>np.NPY_DOUBLE
++gufunc_mie_cyl_types[2] = <char>np.NPY_CDOUBLE
+ gufunc_mie_cyl_types[3] = <char>np.NPY_DOUBLE
+ gufunc_mie_cyl_types[4] = <char>np.NPY_CDOUBLE
+ gufunc_mie_cyl_types[5] = <char>np.NPY_CDOUBLE
+@@ -601,9 +609,9 @@ way. The first dimension of the array are the scattered and the second dimension
+ incident modes.
+ 
+ Args:
+-    kz (float): Z component of the wave
++    kz (float, complex): Z component of the wave
+     m (integer): Order
+-    k0 (float or complex): Wave number in vacuum
++    k0 (float, complex): Wave number in vacuum
+     radii (float, array_like): Size parameters
+     epsilon (float or complex, array_like): Relative permittivity
+     mu (float or complex, array_like): Relative permeability
