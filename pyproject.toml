@@ -1,9 +1,10 @@
 [build-system]
 requires = [
-    "setuptools>=68",
-    "cython>=3.0",
-    "numpy>2",
-    "scipy>1.14.1"
+    "setuptools<=70.1.1",
+    "wheel",
+    "Cython",
+    "numpy",
+    "scipy<=1.16.0",
 ]
 build-backend = "setuptools.build_meta"
 
@@ -19,9 +20,6 @@ dependencies = [
     "scipy>=1.9,<1.17",       # upstream treams constraint
 ]
 
-[project.optional-dependencies]
-dev = ["pytest", "cython", "numpy"]
-
 # ---------------------------------------------------------------------------
 # uv-specific: tell uv that this package must be built from source
 # ---------------------------------------------------------------------------
@@ -32,10 +30,15 @@ prerelease = "allow"
 # No external source overrides needed; we build locally from the patched tree.
 
 # ---------------------------------------------------------------------------
-# setuptools: discover the src/ layout
+# setuptools: discover the patched src/ layout of treams
 # ---------------------------------------------------------------------------
 [tool.setuptools.packages.find]
-where = ["src"]
+where = ["_build/treams_src/src"]
+
+[dependency-groups]
+dev = [
+    "pip>=26.0.1",
+]
 
 # Extension modules are declared in setup.py (required for Cython ufuncs /
 # gufuncs that need numpy.get_include() at build time).

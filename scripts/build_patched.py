@@ -99,17 +99,12 @@ def apply_patches(src_dir: Path):
     print("[patch] All patches applied successfully.")
 
 
-def install(src_dir: Path, editable: bool):
+def install(src_dir: Path):
     """Install the derivative package with pip, pointing setup.py at src_dir."""
     env = {**os.environ, "TREAMS_SRC": str(src_dir.resolve())}
-    pip = ["uv", "pip"]
 
-    if editable:
-        print("[install] Installing in editable mode …")
-        run(pip + ["install", "-e", ".", "--no-build-isolation"], env=env)
-    else:
-        print("[install] Building and installing …")
-        run(pip + ["install", ".", "--no-build-isolation"], env=env)
+    print("[install] Building and installing …")
+    run(["uv", "sync", "--reinstall"], env=env)
 
 
 # ---------------------------------------------------------------------------
@@ -121,8 +116,8 @@ def main():
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--version", default=DEFAULT_VERSION,
                         help="Upstream treams version tag (default: %(default)s)")
-    parser.add_argument("--editable", "-e", action="store_true",
-                        help="Install in editable (-e) mode")
+    parser.add_argument("--install", "-i", action="store_true",
+                        help="Install the patched package")
     parser.add_argument("--no-fetch", action="store_true",
                         help="Skip downloading; reuse existing _build/treams_src/")
     args = parser.parse_args()
@@ -138,10 +133,13 @@ def main():
         src_dir = fetch_source(args.version)
 
     apply_patches(src_dir)
-    install(src_dir, editable=args.editable)
+    print("\n✓ Done.  Patches Applied.")
 
-    print("\n✓ Done.  Your derivative package is installed.")
-    print("  Import it as:  import creams")
+    if args.install:
+        install(src_dir)
+
+        print("\n✓ Done.  Your derivative package is installed.")
+        print("  Import it as:  import creams")
 
 
 if __name__ == "__main__":

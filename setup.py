@@ -23,6 +23,7 @@ from pathlib import Path
 import numpy as np
 from Cython.Build import cythonize
 from setuptools import Extension, setup
+from setuptools.command.build_ext import build_ext
 import warnings
 
 # ---------------------------------------------------------------------------
@@ -37,43 +38,68 @@ if not TREAMS_PKG.exists():
         f"Patched treams source not found at {TREAMS_PKG}.\n"+
         "Run  `python scripts/build_patched.py`  first."
     )
+    (TREAMS_SRC / "src").mkdir(parents=True, exist_ok=True)
+    setup()
+    exit(0)
+print("Found patched treams source at:", TREAMS_PKG)
 
-# ---------------------------------------------------------------------------
-# Discover all .pyx files that belong to treams' compiled extensions.
-# We replicate them under the *creams* namespace.
-# ---------------------------------------------------------------------------
-def make_extensions():
-    exts = []
-    include_dirs = [np.get_include(), str(TREAMS_PKG)]
-
-    for pyx in sorted(TREAMS_PKG.rglob("*.pyx")):
-        # Keep the sub-package path relative to TREAMS_PKG
-        rel = pyx.relative_to(TREAMS_PKG.parent)          # e.g. treams/_special/sph.pyx
-        # Rename top-level package from "treams" → "creams"
-        parts = list(rel.parts)
-        parts[0] = "creams"
-        module_name = ".".join(parts).removesuffix(".pyx")
-
-        exts.append(
-            Extension(
-                name=module_name,
-                sources=[str(pyx)],
-                include_dirs=include_dirs,
-                # Uncomment if treams uses NumPy's C API directly:
-                # define_macros=[("NPY_NO_DEPRECATED_API", "NPY_1_7_API_VERSION")],
-            )
-        )
-    return exts
+# https://cython.readthedocs.io/en/latest/src/userguide/source_files_and_compilation.html#distributing-cython-modules
+def no_cythonize(extensions, **_ignore):
+    """Add c and c++ code to source archive."""
+    for extension in extensions:
+        sources = []
+        for sfile in extension.sources:
+            path, ext = os.path.splitext(sfile)
+            if ext in (".pyx", ".py"):
+                if extension.language == "c++":
+                    ext = ".cpp"
+                else:
+                    ext = ".c"
+                sfile = path + ext
+            sources.append(sfile)
+        extension.sources[:] = sources
+    return extensions
 
 
-setup(
-    ext_modules=cythonize(
-        make_extensions(),
-        compiler_directives={
-            "language_level": "3",
-            "boundscheck": False,
-            "wraparound": False,
-        },
-        include_path=[str(TREAMS_PKG)],
-    ),
-)
+keys = {"include_dirs": [np.get_include()]}
+compiler_directives = {"language_level": "3"}
+if os.environ.get("CYTHON_COVERAGE", False):
+    keys["define_macros"] = [("CYTHON_TRACE_NOGIL", "1")]
+    compiler_directives["linetrace"] = True
+
+extension_names = [
+    "treams.coeffs",
+    "treams.config",
+    "treams.cw",
+    "treams.pw",
+    "treams.sw",
+    "treams.lattice._dsum",
+    "treams.lattice._esum",
+    "treams.lattice._gufuncs",
+    "treams.lattice._misc",
+    "treams.lattice.cython_lattice",
+    "treams.special._bessel",
+    "treams.special._coord",
+    "treams.special._gufuncs",
+    "treams.special._integrals",
+    "treams.special._misc",
+    "treams.special._ufuncs",
+    "treams.special._waves",
+    "treams.special._wigner3j",
+    "treams.special._wignerd",
+    "treams.special.cython_special",
+]
+extensions = [
+    Extension(name, [str(TREAMS_SRC / "src" / f"{name.replace('.', '/')}.pyx")], **keys)
+    for name in extension_names
+]
+
+if cythonize is not None:
+    try:
+        extensions = cythonize(extensions, compiler_directives=compiler_directives)
+    except ValueError:
+        extensions = no_cythonize(extensions)
+else:
+    extensions = no_cythonize(extensions)
+
+setup(ext_modules=extensions, cmdclass={"build_ext": build_ext})

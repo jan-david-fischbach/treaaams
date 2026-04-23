@@ -1,7 +1,7 @@
 # Makefile — convenience targets for the derivative package workflow
 # Assumes `uv` is installed.  Replace `uv run python` with `python` if needed.
 
-.PHONY: help fetch build editable clean patch-dry-run test
+.PHONY: help fetch build install clean patch-dry-run test
 
 PYTHON   := uv run python
 VERSION  := 0.4.6   # upstream treams version to pin
@@ -17,8 +17,8 @@ help:
 build:
 	$(PYTHON) scripts/build_patched.py --version $(VERSION)
 
-editable:
-	$(PYTHON) scripts/build_patched.py --version $(VERSION) --editable
+install:
+	$(PYTHON) scripts/build_patched.py --version $(VERSION) --install
 
 # Re-apply patches to an already-fetched tree and reinstall (fast iteration).
 rebuild:
