@@ -1,0 +1,24 @@
+diff --git a/_build/treams_src/src/creams/_core.py b/src/creams/_core.py
+index 118bcf2..3094db2 100644
+--- a/_build/treams_src/src/creams/_core.py
++++ b/src/creams/_core.py
+@@ -1100,6 +1100,19 @@ class PlaneWaveBasisByComp(PlaneWaveBasis):
+ def _raise_basis_error(*args):
+     raise TypeError("'basis' must be BasisSet")
+ 
++def to_float_or_complex(k0):
++    if isinstance(k0, tuple):
++        k0 = np.array(k0)
++
++    if isinstance(k0, np.ndarray):
++        if np.iscomplexobj(k0):
++            return k0
++        else:
++            return k0.astype(float)
++
++    if np.iscomplexobj(k0):
++        return complex(k0)
++    return float(k0)
+ 
+ class PhysicsDict(util.AnnotationDict):
+     """Physics dictionary.
