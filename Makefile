@@ -1,28 +1,27 @@
 # Makefile — convenience targets for the derivative package workflow
 # Assumes `uv` is installed.  Replace `uv run python` with `python` if needed.
 
-.PHONY: help fetch build install clean patch-dry-run test
+.PHONY: help fetch install clean patch-dry-run test
 
 PYTHON   := uv run python
 VERSION  := 0.4.6   # upstream treams version to pin
 
 help:
 	@echo "Targets:"
-	@echo "  make build       Fetch upstream, apply patches, install (compiled)"
+	@echo "  make fetch       Fetch upstream, apply patches"
 	@echo "  make editable    Fetch upstream, apply patches, install -e (dev mode)"
 	@echo "  make clean       Remove _build/ and *.so / *.pyd artefacts"
 	@echo "  make test        Run the test suite"
 	@echo "  make patch-dry-run  Check that all patches apply cleanly (no install)"
 
-build:
-	$(PYTHON) scripts/build_patched.py --version $(VERSION)
+fetch:
+	$(PYTHON) scripts/fetch_and_patch.py --version $(VERSION)
 
 install:
-	$(PYTHON) scripts/build_patched.py --version $(VERSION) --install
+	$(PYTHON) scripts/fetch_and_patch.py --version $(VERSION) --install
 
-# Re-apply patches to an already-fetched tree and reinstall (fast iteration).
-rebuild:
-	$(PYTHON) scripts/build_patched.py --no-fetch --editable
+build:
+	$(PYTHON) scripts/fetch_and_patch.py --version $(VERSION) --build
 
 patch-dry-run:
 	@echo "Checking patches against _build/treams_src …"

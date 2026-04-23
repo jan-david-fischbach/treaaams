@@ -10,7 +10,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "creams"
-version = "0.1.0"
+version = "0.4.6"
 description = "Derivative of treams with complex frequency support"
 readme = "README.md"
 requires-python = ">=3.10"
