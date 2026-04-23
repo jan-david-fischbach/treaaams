@@ -1,0 +1,11 @@
+diff --git a/_build/treams_src/src/creams/special/_integrals.pxd b/src/creams/special/_integrals.pxd
+index fa0ee6f..506eb78 100644
+--- a/_build/treams_src/src/creams/special/_integrals.pxd
++++ b/src/creams/special/_integrals.pxd
+@@ -3,4 +3,6 @@ ctypedef fused number_t:
+     double
+ 
+ cdef number_t incgamma(double n, number_t z) nogil
++cdef number_t unshifted_incgamma(double n, number_t z) nogil
++
+ cdef number_t intkambe(long n, number_t z, number_t eta) nogil
