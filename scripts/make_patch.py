@@ -60,14 +60,19 @@ def main():
 
     # Produce a unified diff using git so we get the a/ b/ prefix convention
     # that `patch -p1` expects.
+    git_diff = ["git", "diff", "--no-index",
+         f"-U{args.context}", 
+         str(original),           # "original" label
+         f"{rel_path}"]           # modified file
+    
+    print(f"Running: {' '.join(git_diff)} to generate patch")
     result = subprocess.run(
-        ["git", "diff", "--no-index",
-         f"-U{args.context}",
-         f"a/{rel_path}",           # "original" label
-         str(original)],            # modified file
+        git_diff,
         capture_output=True,
         text=True,
     )
+
+    print("Git diff completed with return code", result.returncode)
 
     diff = result.stdout
     if not diff.strip():
