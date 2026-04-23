@@ -1,0 +1,16 @@
+diff --git a/_build/treams_src/src/creams/_core.py b/src/creams/_core.py
+index 42f5d22..c440bf7 100644
+--- a/_build/treams_src/src/creams/_core.py
++++ b/src/creams/_core.py
+@@ -1140,7 +1140,10 @@ class PhysicsDict(util.AnnotationDict):
+             lambda x: isinstance(x, BasisSet),
+             _raise_basis_error,
+         ),
+-        "k0": ("Wave number.", lambda x: isinstance(x, float), float),
++        "k0": (
++            "Wave number.", 
++            lambda x: isinstance(x, float) or isinstance(x, complex), 
++            to_float_or_complex),
+         "kpar": (
+             "Wave vector components tangential to the lattice.",
+             lambda x: isinstance(x, WaveVector),
