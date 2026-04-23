@@ -43,6 +43,9 @@ DEFAULT_VERSION = "0.4.6"          # ← bump when you want to track a new relea
 BUILD_DIR = Path("_build")
 PATCHES_DIR = Path("patches")
 
+ORIGINAL_NAME = 'treams'
+REPLACE_BY = 'creams'
+
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
@@ -52,6 +55,22 @@ def run(cmd: list[str], **kw):
     print(f"  $ {' '.join(str(c) for c in cmd)}")
     subprocess.run(cmd, check=True, **kw)
 
+def rename_pkg(dir) -> None:
+    paths = list(dir.rglob("*"))
+
+    for path in paths:
+        if path.is_file():
+            try:
+                text = path.read_text(encoding="utf-8")
+            except UnicodeDecodeError:
+                continue
+            new_text = text.replace(ORIGINAL_NAME, REPLACE_BY)
+            if new_text != text:
+                path.write_text(new_text, encoding="utf-8")
+
+    for path in sorted(paths, key=lambda p: len(p.relative_to(dir).parts), reverse=True):
+        if ORIGINAL_NAME in path.name:
+            path.rename(path.with_name(path.name.replace(ORIGINAL_NAME, REPLACE_BY)))
 
 def fetch_source(version: str) -> Path:
     """Download the upstream tarball and extract it into _build/treams_src."""
@@ -99,12 +118,17 @@ def apply_patches(src_dir: Path):
     print("[patch] All patches applied successfully.")
 
 
-def install(src_dir: Path):
+def install():
     """Install the derivative package with pip, pointing setup.py at src_dir."""
-    env = {**os.environ, "TREAMS_SRC": str(src_dir.resolve())}
 
     print("[install] Building and installing …")
-    run(["uv", "sync", "--reinstall"], env=env)
+    run(["uv", "sync", "--reinstall"])
+
+def build():
+    """Install the derivative package with pip, pointing setup.py at src_dir."""
+
+    print("[install] Building and installing …")
+    run(["uv", "build"])
 
 
 # ---------------------------------------------------------------------------
@@ -118,6 +142,8 @@ def main():
                         help="Upstream treams version tag (default: %(default)s)")
     parser.add_argument("--install", "-i", action="store_true",
                         help="Install the patched package")
+    parser.add_argument("--build", "-b", action="store_true",
+                        help="Build wheels")
     parser.add_argument("--no-fetch", action="store_true",
                         help="Skip downloading; reuse existing _build/treams_src/")
     args = parser.parse_args()
@@ -132,14 +158,17 @@ def main():
     else:
         src_dir = fetch_source(args.version)
 
+    rename_pkg(src_dir)
     apply_patches(src_dir)
     print("\n✓ Done.  Patches Applied.")
 
     if args.install:
-        install(src_dir)
-
+        install()
         print("\n✓ Done.  Your derivative package is installed.")
-        print("  Import it as:  import creams")
+    
+    if args.build:
+        build()
+        print("\n✓ Done.  Wheels have been build.")
 
 
 if __name__ == "__main__":

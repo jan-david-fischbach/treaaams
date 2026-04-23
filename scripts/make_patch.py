@@ -6,11 +6,9 @@ Convenience script to create a new .patch file for a single modified file.
 
 Workflow
 --------
-1. Run ``python scripts/build_patched.py --no-fetch`` (or the full build) so
-   that  _build/treams_src/  contains the clean upstream source.
+1. Make sure _build/treams_src/  contains the clean upstream source.
 
-2. Copy the file you want to modify somewhere safe, then edit it in-place
-   inside _build/treams_src/.
+2. Copy the file you want to modify from _build/treams_src/ to the same relative path in src/:
 
 3. Run this script to produce a patch file in patches/:
 
@@ -18,8 +16,6 @@ Workflow
            --name 010-custom-sph
 
    This creates  patches/010-custom-sph.patch.
-
-4. Restore the original (or just run make_patch.py again on a fresh build).
 
 Naming convention
 -----------------
