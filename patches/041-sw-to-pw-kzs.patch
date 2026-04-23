@@ -1,0 +1,22 @@
+diff --git a/_build/treams_src/src/creams/sw.pyx b/src/creams/sw.pyx
+index 0746afa..234db7c 100644
+--- a/_build/treams_src/src/creams/sw.pyx
++++ b/src/creams/sw.pyx
+@@ -666,8 +666,6 @@ cdef double complex _cperiodic_to_pw_h(double kx, double ky, number_t kz, long d
+     cdef double complex kz_s = kz  * direction # 1 for up -1 else
+     if kz == 0:
+         kz_s = 1e-20 + 1e-20j
+-    elif (cimag(kz_s) < 0) or (cimag(kz_s) == 0 and creal(kz_s) < 0):
+-        kz_s = -kz_s
+     return (
+         sqrtd(pi * (2 * l + 1) / <double>(l * (l + 1)))
+         * expd((lgamma(l - m + 1) - lgamma(l + m + 1)) * 0.5)
+@@ -685,8 +683,6 @@ cdef double complex _cperiodic_to_pw_p(double kx, double ky, number_t kz, long d
+     cdef double complex kz_s = kz  * direction
+     if kz == 0:
+         kz_s = 1e-20 + 1e-20j
+-    elif (cimag(kz_s) < 0) or (cimag(kz_s) == 0 and creal(kz_s) < 0):
+-        kz_s = -kz_s
+     cdef double complex prefactor = (
+         sqrtd(pi * (2 * l + 1) / <double>(l * (l + 1)))
+         * expd((lgamma(l - m + 1) - lgamma(l + m + 1)) * 0.5)
