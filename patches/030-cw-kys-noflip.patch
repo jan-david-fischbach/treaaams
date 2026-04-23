@@ -1,0 +1,15 @@
+diff --git a/_build/treams_src/src/creams/cw.pyx b/src/creams/cw.pyx
+index 43b4e54..99c912b 100644
+--- a/_build/treams_src/src/creams/cw.pyx
++++ b/src/creams/cw.pyx
+@@ -320,9 +320,7 @@ cdef double complex _cperiodic_to_pw(double kx, number_t ky, double kzpw, long p
+     cdef double complex ky_s = ky
+     if (polcw == polpw == 0 or polcw == polpw == 1) and kzcw == kzpw:
+         if ky_s == 0:
+-            ky_s = 1e-20 + 1e-20j
+-        elif cimag(ky_s) < 0 or (cimag(ky_s) == 0 and creal(ky_s) < 0):
+-            ky_s = -ky_s
++            ky_s = 1e-20 + 1e-20j 
+         if krho == 0:
+             return 2 * cpow(-1j, m) / (abs(a) * ky_s)
+         return 2 * cpow((-1j * kx + ky) / krho, m) / (abs(a) * ky_s)
