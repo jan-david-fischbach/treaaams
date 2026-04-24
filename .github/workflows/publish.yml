@@ -9,10 +9,6 @@ on:
 jobs:
   run:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        python-version: ["3.10", "3.11", "3.12", "3.13"]
     environment:
       name: pypi
     permissions:
@@ -28,6 +24,10 @@ jobs:
       - name: Prepare Patched Treams
         run: make fetch
       - name: Build
-        run: uv build
+        run: CIBW_BUILD="cp310-* cp311-* cp312-* cp313-*" uvx cibuildwheel
+      - name: Make sure dist exists
+        run: mkdir -p dist
+      - name: Move built wheels to dist
+        run: mv wheelhouse/*.whl dist/
       - name: Publish
         run: uv publish
