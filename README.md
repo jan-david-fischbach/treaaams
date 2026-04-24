@@ -75,38 +75,11 @@ Patches are applied **lexicographically**, so number them explicitly:
 
 ## Tracking a new upstream version
 
-```bash
-# In Makefile, bump VERSION := 0.4.7
-# Then:
-make editable
+Run for example
 ```
+uv run tbump 0.4.7c1
+```
+To apply the patches to v0.4.7 of treams
 
 If a patch no longer applies cleanly, `patch` will create a `.rej` file with
 the rejected hunks.  Edit the patch accordingly and re-run.
-
-## Project layout
-
-```
-treams-derivative/
-├── patches/              ← .patch files (applied in order)
-│   └── README.md
-├── scripts/
-│   ├── build_patched.py  ← main build driver
-│   └── make_patch.py     ← helper to create new patches
-├── src/
-│   └── treaaams/
-│       └── __init__.py   ← your package
-├── tests/
-├── _build/               ← generated; not committed
-│   └── treams_src/       ← patched upstream source
-├── Makefile
-├── pyproject.toml
-├── setup.py
-└── README.md
-```
-
-## Running tests
-
-```bash
-uv run pytest tests/ -v
-```
