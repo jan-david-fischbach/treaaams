@@ -25,7 +25,9 @@ jobs:
         uses: astral-sh/setup-uv@v7
       - name: Install Python ${{ matrix.python-version }}
         run: uv python install ${{ matrix.python-version }}
+      - name: Prepare Patched Treams
+        run: make fetch
       - name: Build
         run: uv build
       - name: Publish
-        run: uv publish --skip-existing
+        run: uv publish
