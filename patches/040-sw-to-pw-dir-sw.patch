@@ -1,7 +1,7 @@
-diff --git a/_build/treams_src/src/creams/sw.pyx b/src/creams/sw.pyx
+diff --git a/_build/treams_src/src/treaaams/sw.pyx b/src/treaaams/sw.pyx
 index a2f74a8..0746afa 100644
---- a/_build/treams_src/src/creams/sw.pyx
-+++ b/src/creams/sw.pyx
+--- a/_build/treams_src/src/treaaams/sw.pyx
++++ b/src/treaaams/sw.pyx
 @@ -657,13 +657,13 @@ def translate_periodic(ks, kpar, a, rs, out, in_=None, rsin=None, poltype=None,
      )
  

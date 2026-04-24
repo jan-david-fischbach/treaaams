@@ -1,7 +1,7 @@
-diff --git a/_build/treams_src/src/creams/cw.pyx b/src/creams/cw.pyx
+diff --git a/_build/treams_src/src/treaaams/cw.pyx b/src/treaaams/cw.pyx
 index 43b4e54..99c912b 100644
---- a/_build/treams_src/src/creams/cw.pyx
-+++ b/src/creams/cw.pyx
+--- a/_build/treams_src/src/treaaams/cw.pyx
++++ b/src/treaaams/cw.pyx
 @@ -320,9 +320,7 @@ cdef double complex _cperiodic_to_pw(double kx, number_t ky, double kzpw, long p
      cdef double complex ky_s = ky
      if (polcw == polpw == 0 or polcw == polpw == 1) and kzcw == kzpw:

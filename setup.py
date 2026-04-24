@@ -7,7 +7,7 @@ The sole job here is to declare the Extension objects so that setuptools
 
 HOW THIS FITS INTO THE BUILD WORKFLOW
 --------------------------------------
-The actual sources compiled here come from the *patched* treams->creams tree that
+The actual sources compiled here come from the *patched* treams->treaaams tree that
 `scripts/build_patched.py` checks out and patches into `_build/treams_src/`.
 The TREAMS_SRC env-var (set by that script) points setuptools here so that
 the .pyx files are resolved correctly.
@@ -27,21 +27,21 @@ from setuptools.command.build_ext import build_ext
 import warnings
 
 # ---------------------------------------------------------------------------
-# Locate the patched treams->creams source tree.
+# Locate the patched treams->treaaams source tree.
 # ---------------------------------------------------------------------------
 TREAMS_SRC = Path(os.environ.get("TREAMS_SRC", "_build/treams_src"))
-CREAMS_PKG = TREAMS_SRC / "src" / "creams"
+treaaams_PKG = TREAMS_SRC / "src" / "treaaams"
 
 print("hello from setup.py!")
-if not CREAMS_PKG.exists():
+if not treaaams_PKG.exists():
     warnings.warn(
-        f"Patched treams->creams source not found at {CREAMS_PKG}.\n"+
+        f"Patched treams->treaaams source not found at {treaaams_PKG}.\n"+
         "Run  `python scripts/build_patched.py`  first."
     )
     (TREAMS_SRC / "src").mkdir(parents=True, exist_ok=True)
     setup()
     exit(0)
-print("Found patched treams->creams source at:", CREAMS_PKG)
+print("Found patched treams->treaaams source at:", treaaams_PKG)
 
 # https://cython.readthedocs.io/en/latest/src/userguide/source_files_and_compilation.html#distributing-cython-modules
 def no_cythonize(extensions, **_ignore):
@@ -68,26 +68,26 @@ if os.environ.get("CYTHON_COVERAGE", False):
     compiler_directives["linetrace"] = True
 
 extension_names = [
-    "creams.coeffs",
-    "creams.config",
-    "creams.cw",
-    "creams.pw",
-    "creams.sw",
-    "creams.lattice._dsum",
-    "creams.lattice._esum",
-    "creams.lattice._gufuncs",
-    "creams.lattice._misc",
-    "creams.lattice.cython_lattice",
-    "creams.special._bessel",
-    "creams.special._coord",
-    "creams.special._gufuncs",
-    "creams.special._integrals",
-    "creams.special._misc",
-    "creams.special._ufuncs",
-    "creams.special._waves",
-    "creams.special._wigner3j",
-    "creams.special._wignerd",
-    "creams.special.cython_special",
+    "treaaams.coeffs",
+    "treaaams.config",
+    "treaaams.cw",
+    "treaaams.pw",
+    "treaaams.sw",
+    "treaaams.lattice._dsum",
+    "treaaams.lattice._esum",
+    "treaaams.lattice._gufuncs",
+    "treaaams.lattice._misc",
+    "treaaams.lattice.cython_lattice",
+    "treaaams.special._bessel",
+    "treaaams.special._coord",
+    "treaaams.special._gufuncs",
+    "treaaams.special._integrals",
+    "treaaams.special._misc",
+    "treaaams.special._ufuncs",
+    "treaaams.special._waves",
+    "treaaams.special._wigner3j",
+    "treaaams.special._wignerd",
+    "treaaams.special.cython_special",
 ]
 extensions = [
     Extension(name, [str(TREAMS_SRC / "src" / f"{name.replace('.', '/')}.pyx")], **keys)

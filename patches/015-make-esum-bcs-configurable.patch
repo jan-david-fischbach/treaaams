@@ -1,16 +1,16 @@
-diff --git a/_build/treams_src/src/creams/lattice/_esum.pyx b/src/creams/lattice/_esum.pyx
+diff --git a/_build/treams_src/src/treaaams/lattice/_esum.pyx b/src/treaaams/lattice/_esum.pyx
 index bcb123a..82a248c 100644
---- a/_build/treams_src/src/creams/lattice/_esum.pyx
-+++ b/src/creams/lattice/_esum.pyx
+--- a/_build/treams_src/src/treaaams/lattice/_esum.pyx
++++ b/src/treaaams/lattice/_esum.pyx
 @@ -8,6 +8,7 @@ from numpy.math cimport EULER
  from scipy.linalg.cython_blas cimport daxpy, ddot, dgemv, dscal
  
- cimport creams.special.cython_special as sc
-+cimport creams.config
- from creams.lattice cimport _misc
- from creams.special._misc cimport (
+ cimport treaaams.special.cython_special as sc
++cimport treaaams.config
+ from treaaams.lattice cimport _misc
+ from treaaams.special._misc cimport (
      SQPI,
-@@ -19,6 +20,7 @@ from creams.special._misc cimport (
+@@ -19,6 +20,7 @@ from treaaams.special._misc cimport (
      minusonepow,
      pow,
      sqrt,
@@ -31,11 +31,11 @@ index bcb123a..82a248c 100644
      if twicen != 2 * n:
          raise ValueError("l is not integer of half-integer")
 -    cdef double singularity = 1e-7  # Value of the singularity: smaller is stronger
-+    cdef double singularity = creams.config.SINGULARITY_REDINCGAMMA 
++    cdef double singularity = treaaams.config.SINGULARITY_REDINCGAMMA 
      cdef double complex res
 -    if creal(z) * creal(z) + cimag(z) * cimag(z) < 1e-12:
 +    if (creal(z) * creal(z) + cimag(z) * cimag(z) < 
-+        creams.config.SINGULARITY_THRESH_REDINCGAMMA):
++        treaaams.config.SINGULARITY_THRESH_REDINCGAMMA):
          if twicen == 0:
              return -<double>EULER - log(singularity) + 0.5j * pi
          if twicen > 0 and (twicen + 2) % 4 != 0:
@@ -44,7 +44,7 @@ index bcb123a..82a248c 100644
      if cimag(z) == 0:
          z = CMPLX(creal(z), -0.0)
 -    return sc.incgamma(n, z) / cpow(-z, n)
-+    return sc.incgamma(n, z) / angled_cpow(-z, n, creams.config.BRANCH_CUT_CPOW)
++    return sc.incgamma(n, z) / angled_cpow(-z, n, treaaams.config.BRANCH_CUT_CPOW)
  
  
  cdef double complex _redintkambe(double n, double complex val, double complex krzeta) nogil:

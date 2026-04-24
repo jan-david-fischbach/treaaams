@@ -1,13 +1,13 @@
-diff --git a/_build/treams_src/src/creams/misc.py b/src/creams/misc.py
+diff --git a/_build/treams_src/src/treaaams/misc.py b/src/treaaams/misc.py
 index f0582c6..d26189c 100644
---- a/_build/treams_src/src/creams/misc.py
-+++ b/src/creams/misc.py
+--- a/_build/treams_src/src/treaaams/misc.py
++++ b/src/treaaams/misc.py
 @@ -15,7 +15,7 @@
  import numpy as np
  
- import creams.lattice as la
+ import treaaams.lattice as la
 -
-+import creams.config as config
++import treaaams.config as config
  
  def refractive_index(epsilon=1, mu=1, kappa=0):
      r"""Refractive index of a (chiral) medium.

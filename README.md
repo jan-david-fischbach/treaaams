@@ -1,4 +1,4 @@
-# creams
+# treaaams
 
 A derivative of [treams](https://github.com/tfp-photonics/treams) with targeted
 source-level patches to enable complex frequency evaluation.
@@ -15,7 +15,7 @@ _build/treams_src/          ← clean upstream source
 _build/treams_src/          ← patched source
         │  build (and publish) wheel
         ▼
-install creams via pip/uv
+install treaaams via pip/uv
 ```
 
 ## Prerequisites
@@ -35,7 +35,7 @@ uv sync
 make editable
 
 # 3. Verify
-python -c "import creams; print(creams.__version__)"
+python -c "import treaaams; print(treaaams.__version__)"
 ```
 
 ## Adding or modifying a patch
@@ -94,7 +94,7 @@ treams-derivative/
 │   ├── build_patched.py  ← main build driver
 │   └── make_patch.py     ← helper to create new patches
 ├── src/
-│   └── creams/
+│   └── treaaams/
 │       └── __init__.py   ← your package
 ├── tests/
 ├── _build/               ← generated; not committed

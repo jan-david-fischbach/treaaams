@@ -1,7 +1,7 @@
-diff --git a/_build/treams_src/src/creams/_core.py b/src/creams/_core.py
+diff --git a/_build/treams_src/src/treaaams/_core.py b/src/treaaams/_core.py
 index 118bcf2..3094db2 100644
---- a/_build/treams_src/src/creams/_core.py
-+++ b/src/creams/_core.py
+--- a/_build/treams_src/src/treaaams/_core.py
++++ b/src/treaaams/_core.py
 @@ -1100,6 +1100,19 @@ class PlaneWaveBasisByComp(PlaneWaveBasis):
  def _raise_basis_error(*args):
      raise TypeError("'basis' must be BasisSet")

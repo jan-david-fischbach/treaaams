@@ -1,7 +1,7 @@
-diff --git a/_build/treams_src/src/creams/__init__.py b/src/creams/__init__.py
+diff --git a/_build/treams_src/src/treaaams/__init__.py b/src/treaaams/__init__.py
 index 54a838b..94a38d6 100644
---- a/_build/treams_src/src/creams/__init__.py
-+++ b/src/creams/__init__.py
+--- a/_build/treams_src/src/treaaams/__init__.py
++++ b/src/treaaams/__init__.py
 @@ -59,6 +59,10 @@ Functions
     translate
  
@@ -11,5 +11,5 @@ index 54a838b..94a38d6 100644
 +controller = ThreadpoolController()
 +controller.limit(limits=1, user_api='blas')
  
- from creams._core import (  # noqa: F401
+ from treaaams._core import (  # noqa: F401
      CylindricalWaveBasis,

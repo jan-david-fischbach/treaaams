@@ -1,7 +1,7 @@
-diff --git a/_build/treams_src/src/creams/_tmatrix.py b/src/creams/_tmatrix.py
+diff --git a/_build/treams_src/src/treaaams/_tmatrix.py b/src/treaaams/_tmatrix.py
 index dc3e82d..7ebf6aa 100644
---- a/_build/treams_src/src/creams/_tmatrix.py
-+++ b/src/creams/_tmatrix.py
+--- a/_build/treams_src/src/treaaams/_tmatrix.py
++++ b/src/treaaams/_tmatrix.py
 @@ -593,7 +593,10 @@ class TMatrixC(PhysicsArray):
                  raise ValueError("global basis required")
          positions = np.array(positions)

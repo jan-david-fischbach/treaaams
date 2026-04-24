@@ -44,7 +44,7 @@ BUILD_DIR = Path("_build")
 PATCHES_DIR = Path("patches")
 
 ORIGINAL_NAME = 'treams'
-REPLACE_BY = 'creams'
+REPLACE_BY = 'treaaams'
 
 # ---------------------------------------------------------------------------
 # Helpers

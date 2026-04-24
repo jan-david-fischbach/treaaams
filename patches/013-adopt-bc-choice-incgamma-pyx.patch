@@ -1,18 +1,18 @@
-diff --git a/_build/treams_src/src/creams/special/_integrals.pyx b/src/creams/special/_integrals.pyx
+diff --git a/_build/treams_src/src/treaaams/special/_integrals.pyx b/src/treaaams/special/_integrals.pyx
 index d97d38a..4c00ede 100644
---- a/_build/treams_src/src/creams/special/_integrals.pyx
-+++ b/src/creams/special/_integrals.pyx
+--- a/_build/treams_src/src/treaaams/special/_integrals.pyx
++++ b/src/treaaams/special/_integrals.pyx
 @@ -5,15 +5,18 @@ from libc.math cimport M_SQRT1_2, NAN
  from libc.math cimport exp as expd
  from libc.math cimport isnan, lgamma
  from libc.stdlib cimport free, labs, malloc
 -from numpy.math cimport INFINITY, NAN
 -
--from creams.special._misc cimport SQPI, double_complex, exp, pow, sqrt
+-from treaaams.special._misc cimport SQPI, double_complex, exp, pow, sqrt
 +from numpy.math cimport INFINITY, NAN, PI
  
-+from creams.special._misc cimport SQPI, double_complex, exp, pow, sqrt, arg
-+cimport creams.config
++from treaaams.special._misc cimport SQPI, double_complex, exp, pow, sqrt, arg
++cimport treaaams.config
  
  cdef extern from "<complex.h>" nogil:
      double creal(double complex x)
@@ -37,7 +37,7 @@ index d97d38a..4c00ede 100644
 +    if number_t is double:
 +        return unshifted_incgamma(n, z)
 +    
-+    cdef float angle = creams.config.BRANCH_CUT_INCGAMMA #default: PI/2 angle of the branch cut
++    cdef float angle = treaaams.config.BRANCH_CUT_INCGAMMA #default: PI/2 angle of the branch cut
 +    cdef int sheet = (arg(z)>angle) #-1 for -PI/2 bc
 +    cdef double complex sheet_phase = cexp(CMPLX(0,2*PI*sheet*n))
 +    return sheet_phase*unshifted_incgamma(n, z)+(1-sheet_phase)*cs.gamma(n) # Based on DLMF: 8.2.9 <https://dlmf.nist.gov/8.2>

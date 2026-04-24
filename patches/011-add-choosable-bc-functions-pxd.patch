@@ -1,7 +1,7 @@
-diff --git a/_build/treams_src/src/creams/special/_misc.pxd b/src/creams/special/_misc.pxd
+diff --git a/_build/treams_src/src/treaaams/special/_misc.pxd b/src/treaaams/special/_misc.pxd
 index 37e6cd9..a431731 100644
---- a/_build/treams_src/src/creams/special/_misc.pxd
-+++ b/src/creams/special/_misc.pxd
+--- a/_build/treams_src/src/treaaams/special/_misc.pxd
++++ b/src/treaaams/special/_misc.pxd
 @@ -16,11 +16,14 @@ ctypedef fused real_t:
  
  

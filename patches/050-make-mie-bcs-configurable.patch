@@ -1,28 +1,28 @@
-diff --git a/_build/treams_src/src/creams/coeffs.pyx b/src/creams/coeffs.pyx
+diff --git a/_build/treams_src/src/treaaams/coeffs.pyx b/src/treaaams/coeffs.pyx
 index 2666f8b..ab0edbc 100644
---- a/_build/treams_src/src/creams/coeffs.pyx
-+++ b/src/creams/coeffs.pyx
+--- a/_build/treams_src/src/treaaams/coeffs.pyx
++++ b/src/treaaams/coeffs.pyx
 @@ -23,21 +23,29 @@ cimport scipy.special.cython_special as sc
  from libc.string cimport memcpy
  from scipy.linalg.cython_blas cimport zgemm
  from scipy.linalg.cython_lapack cimport zgesv
 +from libc.math cimport pi
  
- cimport creams.special.cython_special as cs
--from creams.special._misc cimport double_complex, sqrt
+ cimport treaaams.special.cython_special as cs
+-from treaaams.special._misc cimport double_complex, sqrt
 -
-+cimport creams.config
-+from creams.special._misc cimport double_complex, angled_sqrt
++cimport treaaams.config
++from treaaams.special._misc cimport double_complex, angled_sqrt
  
  cdef extern from "<complex.h>" nogil:
      double complex csqrt(double complex z)
  
 +cdef number_t sqrt(number_t x) nogil:
-+    return angled_sqrt(x, creams.config.BRANCH_CUT_SQRT_MIE_N)
++    return angled_sqrt(x, treaaams.config.BRANCH_CUT_SQRT_MIE_N)
 +
 +cdef number_t imp_sqrt(number_t x) nogil:
 +    # square root used in the calculation of impedance
-+    return angled_sqrt(x, creams.config.BRANCH_CUT_SQRT_MIE_Z)
++    return angled_sqrt(x, treaaams.config.BRANCH_CUT_SQRT_MIE_Z)
 +
  cdef void _interface(long l, number_t x[2][2], number_t *z, double complex m[4][4]) nogil:
      """Fill a matrix for the relation at a spherical interface.

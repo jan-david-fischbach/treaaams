@@ -1,7 +1,7 @@
-diff --git a/_build/treams_src/src/creams/coeffs.pxd b/src/creams/coeffs.pxd
+diff --git a/_build/treams_src/src/treaaams/coeffs.pxd b/src/treaaams/coeffs.pxd
 index 550fcfb..174d67f 100644
---- a/_build/treams_src/src/creams/coeffs.pxd
-+++ b/src/creams/coeffs.pxd
+--- a/_build/treams_src/src/treaaams/coeffs.pxd
++++ b/src/treaaams/coeffs.pxd
 @@ -2,6 +2,6 @@ ctypedef fused number_t:
      double complex
      double

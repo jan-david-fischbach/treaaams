@@ -1,7 +1,7 @@
-diff --git a/_build/treams_src/src/creams/config.pxd b/src/creams/config.pxd
+diff --git a/_build/treams_src/src/treaaams/config.pxd b/src/treaaams/config.pxd
 index e69de29..ded2435 100644
---- a/_build/treams_src/src/creams/config.pxd
-+++ b/src/creams/config.pxd
+--- a/_build/treams_src/src/treaaams/config.pxd
++++ b/src/treaaams/config.pxd
 @@ -0,0 +1,7 @@
 +cdef float BRANCH_CUT_INCGAMMA
 +cdef float BRANCH_CUT_SQRT_MIE_N

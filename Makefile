@@ -34,4 +34,4 @@ patch-dry-run:
 clean:
 	rm -rf _build/
 	find src -name "*.so" -o -name "*.pyd" -o -name "*.c" | xargs rm -f
-	rm -rf src/creams.egg-info
+	rm -rf src/treaaams.egg-info

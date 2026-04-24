@@ -1,7 +1,7 @@
-diff --git a/_build/treams_src/src/creams/special/_ufuncs.pyx b/src/creams/special/_ufuncs.pyx
+diff --git a/_build/treams_src/src/treaaams/special/_ufuncs.pyx b/src/treaaams/special/_ufuncs.pyx
 index 82a6f6a..79fafe9 100644
---- a/_build/treams_src/src/creams/special/_ufuncs.pyx
-+++ b/src/creams/special/_ufuncs.pyx
+--- a/_build/treams_src/src/treaaams/special/_ufuncs.pyx
++++ b/src/treaaams/special/_ufuncs.pyx
 @@ -10,6 +10,7 @@ __all__ = [
      "hankel1_d",
      "hankel2_d",

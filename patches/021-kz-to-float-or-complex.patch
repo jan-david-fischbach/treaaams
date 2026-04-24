@@ -1,7 +1,7 @@
-diff --git a/_build/treams_src/src/creams/_core.py b/src/creams/_core.py
+diff --git a/_build/treams_src/src/treaaams/_core.py b/src/treaaams/_core.py
 index 3094db2..42f5d22 100644
---- a/_build/treams_src/src/creams/_core.py
-+++ b/src/creams/_core.py
+--- a/_build/treams_src/src/treaaams/_core.py
++++ b/src/treaaams/_core.py
 @@ -396,7 +396,7 @@ class CylindricalWaveBasis(BasisSet):
              raise ValueError(f"invalid shape of positions {positions.shape}")
  

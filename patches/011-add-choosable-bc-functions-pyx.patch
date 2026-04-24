@@ -1,7 +1,7 @@
-diff --git a/_build/treams_src/src/creams/special/_misc.pyx b/src/creams/special/_misc.pyx
+diff --git a/_build/treams_src/src/treaaams/special/_misc.pyx b/src/treaaams/special/_misc.pyx
 index 66d07bf..1d60ba5 100644
---- a/_build/treams_src/src/creams/special/_misc.pyx
-+++ b/src/creams/special/_misc.pyx
+--- a/_build/treams_src/src/treaaams/special/_misc.pyx
++++ b/src/treaaams/special/_misc.pyx
 @@ -9,7 +9,9 @@ from libc.math cimport sqrt as sqrtd
  
  

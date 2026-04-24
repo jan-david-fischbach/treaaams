@@ -1,7 +1,7 @@
-diff --git a/_build/treams_src/src/creams/_operators.py b/src/creams/_operators.py
+diff --git a/_build/treams_src/src/treaaams/_operators.py b/src/treaaams/_operators.py
 index b184a2b..cf88b4d 100644
---- a/_build/treams_src/src/creams/_operators.py
-+++ b/src/creams/_operators.py
+--- a/_build/treams_src/src/treaaams/_operators.py
++++ b/src/treaaams/_operators.py
 @@ -1299,7 +1299,7 @@ def _cw_efield(r, basis, k0, material, modetype, poltype):
      material = Material(material)
      ks = material.ks(k0)[basis.pol]

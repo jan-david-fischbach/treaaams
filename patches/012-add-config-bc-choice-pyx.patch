@@ -1,7 +1,7 @@
-diff --git a/_build/treams_src/src/creams/config.pyx b/src/creams/config.pyx
+diff --git a/_build/treams_src/src/treaaams/config.pyx b/src/treaaams/config.pyx
 index deebd5e..ba0c376 100644
---- a/_build/treams_src/src/creams/config.pyx
-+++ b/src/creams/config.pyx
+--- a/_build/treams_src/src/treaaams/config.pyx
++++ b/src/treaaams/config.pyx
 @@ -15,4 +15,47 @@ is ``POLTYPE`` which defines the default polarization type. It can be either `he
  or `parity`.
  """

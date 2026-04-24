@@ -1,7 +1,7 @@
-diff --git a/_build/treams_src/src/creams/_operators.py b/src/creams/_operators.py
+diff --git a/_build/treams_src/src/treaaams/_operators.py b/src/treaaams/_operators.py
 index 0d35772..b184a2b 100644
---- a/_build/treams_src/src/creams/_operators.py
-+++ b/src/creams/_operators.py
+--- a/_build/treams_src/src/treaaams/_operators.py
++++ b/src/treaaams/_operators.py
 @@ -855,6 +855,7 @@ def _pw_sw_expand(
          modetype = "up"
      kpar = WaveVector(kpar)
