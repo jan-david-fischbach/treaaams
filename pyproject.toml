@@ -10,14 +10,15 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "treaaams"
-version = "0.4.6"
+version = "0.4.6c1"
 description = "Derivative of treams with complex frequency support"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 dependencies = [
     "numpy>=1.23",
-    "scipy>=1.9,<1.17", # upstream treams constraint
+    "scipy>=1.9,<1.17",
+    "tbump>=6.11.0", # upstream treams constraint
     "threadpoolctl>=3.6.0",
 ]
 

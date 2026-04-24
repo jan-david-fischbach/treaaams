@@ -15,7 +15,8 @@ Usage
     python scripts/build_patched.py --editable
 
     # Pin a different upstream version:
-    python scripts/build_patched.py --version 0.4.5
+    # number after c specifies the patch version
+    python scripts/build_patched.py --version 0.4.5c1 
 
     # Skip re-fetching if _build/ already exists (faster iteration):
     python scripts/build_patched.py --editable --no-fetch
@@ -39,7 +40,7 @@ from pathlib import Path
 # Configuration
 # ---------------------------------------------------------------------------
 REPO = "https://github.com/tfp-photonics/treams"
-DEFAULT_VERSION = "0.4.6"          # ← bump when you want to track a new release
+DEFAULT_VERSION = "0.4.6c1"          # ← bump when you want to track a new release
 BUILD_DIR = Path("_build")
 PATCHES_DIR = Path("patches")
 
@@ -73,23 +74,24 @@ def rename_pkg(dir) -> None:
             path.rename(path.with_name(path.name.replace(ORIGINAL_NAME, REPLACE_BY)))
 
 def fetch_source(version: str) -> Path:
+    treams_version = version.split("c")[0]
     """Download the upstream tarball and extract it into _build/treams_src."""
-    tarball_url = f"{REPO}/archive/refs/tags/v{version}.tar.gz"
+    tarball_url = f"{REPO}/archive/refs/tags/v{treams_version}.tar.gz"
     dest_dir = BUILD_DIR / "treams_src"
 
     if dest_dir.exists():
         print(f"[fetch] Removing old source tree at {dest_dir}")
         shutil.rmtree(dest_dir)
 
-    tarball_path = BUILD_DIR / f"treams-{version}.tar.gz"
+    tarball_path = BUILD_DIR / f"treams-{treams_version}.tar.gz"
     BUILD_DIR.mkdir(parents=True, exist_ok=True)
 
-    print(f"[fetch] Downloading treams {version} from GitHub …")
+    print(f"[fetch] Downloading treams {treams_version} from GitHub …")
     urllib.request.urlretrieve(tarball_url, tarball_path)
 
     print(f"[fetch] Extracting to {dest_dir} …")
     with tarfile.open(tarball_path) as tf:
-        # The top-level dir inside the tarball is "treams-<version>/"
+        # The top-level dir inside the tarball is "treams-<treams_version>/"
         members = tf.getmembers()
         prefix = members[0].name.split("/")[0] + "/"
         for member in members:

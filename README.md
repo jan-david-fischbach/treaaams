@@ -1,4 +1,4 @@
-# treaaams
+# treaaams v0.4.6c1
 
 A derivative of [treams](https://github.com/tfp-photonics/treams) with targeted
 source-level patches to enable complex frequency evaluation.
