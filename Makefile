@@ -4,7 +4,7 @@
 .PHONY: help fetch install clean patch-dry-run test
 
 PYTHON   := uv run python
-VERSION  := 0.4.6c2   # upstream treams version to pin
+VERSION  := 0.4.6c3   # upstream treams version to pin
 
 help:
 	@echo "Targets:"
