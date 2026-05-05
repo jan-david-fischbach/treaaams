@@ -47,10 +47,10 @@ python -c "import treaaams; print(treaaams.__version__)"
 python scripts/build_patched.py --no-fetch   # skips download, resets patches
 
 # 2. Edit the file you want to change
-$EDITOR _build/treams_src/src/treams/_special/sph.pyx
+$EDITOR _build/treaaams_src/src/treams/_special/sph.pyx
 
 # 3. Capture the diff as a numbered patch file
-python scripts/make_patch.py src/treams/_special/sph.pyx \
+python scripts/make_patch.py src/treaaams/_special/sph.pyx \
     --name 010-custom-sph
 
 # 4. Inspect it

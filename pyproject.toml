@@ -40,6 +40,7 @@ where = ["_build/treams_src/src"]
 [dependency-groups]
 dev = [
     "pip>=26.0.1",
+    "pytest>=9.0.3",
 ]
 
 # Extension modules are declared in setup.py (required for Cython ufuncs /

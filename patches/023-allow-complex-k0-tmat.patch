@@ -1,0 +1,22 @@
+diff --git a/_build/treams_src/src/treaaams/_tmatrix.py b/src/treaaams/_tmatrix.py
+index e92ecdc..f31d35e 100644
+--- a/_build/treams_src/src/treaaams/_tmatrix.py
++++ b/src/treaaams/_tmatrix.py
+@@ -84,7 +84,7 @@ class TMatrix(PhysicsArray):
+         shape = np.shape(self)
+         if len(shape) != 2 or shape[0] != shape[1]:
+             raise AnnotationError(f"invalid shape: '{shape}'")
+-        if not isinstance(self.k0, (int, float, np.floating, np.integer)):
++        if not isinstance(self.k0, (int, float, complex, np.floating, np.integer)):
+             raise AnnotationError("invalid k0")
+         if self.poltype is None:
+             self.poltype = config.POLTYPE
+@@ -484,7 +484,7 @@ class TMatrixC(PhysicsArray):
+         shape = np.shape(self)
+         if len(shape) != 2 or shape[0] != shape[1]:
+             raise AnnotationError(f"invalid shape: '{shape}'")
+-        if not isinstance(self.k0, (int, float, np.floating, np.integer)):
++        if not isinstance(self.k0, (int, float, complex, np.floating, np.integer)):
+             raise AnnotationError("invalid k0")
+         if self.poltype is None:
+             self.poltype = config.POLTYPE
