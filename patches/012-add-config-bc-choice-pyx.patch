@@ -2,7 +2,7 @@ diff --git a/_build/treams_src/src/treaaams/config.pyx b/src/treaaams/config.pyx
 index deebd5e..ba0c376 100644
 --- a/_build/treams_src/src/treaaams/config.pyx
 +++ b/src/treaaams/config.pyx
-@@ -15,4 +15,47 @@ is ``POLTYPE`` which defines the default polarization type. It can be either `he
+@@ -15,4 +15,69 @@ is ``POLTYPE`` which defines the default polarization type. It can be either `he
  or `parity`.
  """
  
@@ -11,15 +11,15 @@ index deebd5e..ba0c376 100644
  POLTYPE = "helicity"
 +BRANCH_CUT_SQRT_KZ = 0.5*pi
 +
-+cdef float BRANCH_CUT_INCGAMMA = 0.5*pi
-+cdef float BRANCH_CUT_CPOW     = -0.5*pi
++cdef double BRANCH_CUT_INCGAMMA = 0.5*pi
++cdef double BRANCH_CUT_CPOW     = -0.5*pi
 +# rotated from the typical negative real axis
 +
-+cdef float BRANCH_CUT_SQRT_MIE_N = -pi
-+cdef float BRANCH_CUT_SQRT_MIE_Z = -pi
++cdef double BRANCH_CUT_SQRT_MIE_N = -pi
++cdef double BRANCH_CUT_SQRT_MIE_Z = -pi
 +
-+cdef float SINGULARITY_REDINCGAMMA = 1e-7
-+cdef float SINGULARITY_THRESH_REDINCGAMMA = 1e-12 
++cdef double SINGULARITY_REDINCGAMMA = 1e-7
++cdef double SINGULARITY_THRESH_REDINCGAMMA = 1e-12 
 +# Singularity clipping is triggered later for smaller values of thresh
 +
 +def set_BRANCH_CUT_INCGAMMA(val):
@@ -50,3 +50,25 @@ index deebd5e..ba0c376 100644
 +def set_SINGULARITY_THRESH_REDINCGAMMA(val):
 +   global SINGULARITY_THRESH_REDINCGAMMA
 +   SINGULARITY_THRESH_REDINCGAMMA = val
++
++
++def get_BRANCH_CUT_INCGAMMA():
++   return BRANCH_CUT_INCGAMMA
++
++def get_BRANCH_CUT_CPOW():
++   return BRANCH_CUT_CPOW
++
++def get_BRANCH_CUT_SQRT_MIE_N():
++   return BRANCH_CUT_SQRT_MIE_N
++
++def get_BRANCH_CUT_SQRT_MIE_Z():
++   return BRANCH_CUT_SQRT_MIE_Z
++
++def get_BRANCH_CUT_SQRT_KZ():
++   return BRANCH_CUT_SQRT_KZ
++
++def get_SINGULARITY_REDINCGAMMA():
++   return SINGULARITY_REDINCGAMMA
++
++def get_SINGULARITY_THRESH_REDINCGAMMA():
++   return SINGULARITY_THRESH_REDINCGAMMA
