@@ -3,11 +3,11 @@ index e69de29..ded2435 100644
 --- a/_build/treams_src/src/treaaams/config.pxd
 +++ b/src/treaaams/config.pxd
 @@ -0,0 +1,7 @@
-+cdef float BRANCH_CUT_INCGAMMA
-+cdef float BRANCH_CUT_SQRT_MIE_N
-+cdef float BRANCH_CUT_SQRT_MIE_Z
-+cdef float BRANCH_CUT_CPOW
++cdef double BRANCH_CUT_INCGAMMA
++cdef double BRANCH_CUT_SQRT_MIE_N
++cdef double BRANCH_CUT_SQRT_MIE_Z
++cdef double BRANCH_CUT_CPOW
 +
-+cdef float SINGULARITY_REDINCGAMMA
-+cdef float SINGULARITY_THRESH_REDINCGAMMA
++cdef double SINGULARITY_REDINCGAMMA
++cdef double SINGULARITY_THRESH_REDINCGAMMA
 \ No newline at end of file
