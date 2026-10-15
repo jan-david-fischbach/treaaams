@@ -1,0 +1,63 @@
+diff --git a/_build/treams_src/src/treaaams/_operators.py b/src/treaaams/_operators.py
+index e1a9922..39d414b 100644
+--- a/_build/treams_src/src/treaaams/_operators.py
++++ b/src/treaaams/_operators.py
+@@ -847,6 +847,24 @@ def _cw_sw_expand(basis, to_basis, k0, kpar, lattice, material, poltype, where):
+     )
+ 
+ 
++def _pw_direction(basis, k0, material, modetype, axis):
++    """Propagation direction (1 or -1) of plane waves along the lattice normal.
++
++    It replaces the normalization of the normal wave vector component to positive
++    imaginary (or real) part, such that the expansion stays analytic in k0. For
++    unit vector bases the sign is taken from the unit vector, which agrees with that
++    normalization at real frequencies.
++    """
++    if isinstance(basis, core.PlaneWaveBasisByComp) and "xyz"[axis] not in basis.alignment:
++        return np.full(len(basis), 1 if modetype == "up" else -1)
++    if isinstance(basis, core.PlaneWaveBasisByComp):
++        q = basis.kvecs(k0, material, modetype)[axis]
++    else:
++        q = (basis.qx, basis.qy, basis.qz)[axis]
++    q = np.asarray(q)
++    return np.where((q.imag > 0) | ((q.imag == 0) & (q.real >= 0)), 1, -1)
++
++
+ def _pw_sw_expand(
+     basis, to_basis, k0, kpar, lattice, material, modetype, poltype, where
+ ):
+@@ -855,7 +873,7 @@ def _pw_sw_expand(
+         modetype = "up"
+     kpar = WaveVector(kpar)
+     kvecs = to_basis.kvecs(k0, material, modetype)
+-    direction = 1 if modetype=="up" else -1
++    direction = _pw_direction(to_basis, k0, material, modetype, 2)
+     transl = pw.translate(
+         *(b[:, None] for b in kvecs),
+         -basis.positions[:, 0],
+@@ -864,7 +882,7 @@ def _pw_sw_expand(
+     )
+     res = transl[:, basis.pidx] * sw.periodic_to_pw(
+         *(b[:, None] for b in kvecs),
+-        direction,
++        direction[:, None],
+         to_basis.pol[:, None],
+         *basis.lms,
+         Lattice(lattice, "xy").volume,
+@@ -945,6 +963,7 @@ def _pw_cw_expand(basis, to_basis, k0, lattice, kpar, material, modetype, where)
+     if len(kpar) == 1:
+         kpar = WaveVector(kpar, alignment="x")
+     kvecs = to_basis.kvecs(k0, material, modetype)
++    direction = _pw_direction(to_basis, k0, material, modetype, 1)
+     transl = pw.translate(
+         *(b[:, None] for b in kvecs),
+         -basis.positions[:, 0],
+@@ -953,6 +972,7 @@ def _pw_cw_expand(basis, to_basis, k0, lattice, kpar, material, modetype, where)
+     )
+     res = transl[:, basis.pidx] * cw.periodic_to_pw(
+         *(b[:, None] for b in kvecs),
++        direction[:, None],
+         to_basis.pol[:, None],
+         *basis.zms,
+         lattice.volume,
