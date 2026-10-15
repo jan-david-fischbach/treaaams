@@ -38,6 +38,18 @@ make editable
 python -c "import treaaams; print(treaaams.__version__)"
 ```
 
+## Tests
+
+```bash
+make test           # tests in tests/
+make test-upstream  # upstream treams unit tests run against treaaams
+```
+
+Upstream tests that intentionally differ on treaaams are marked as strict `xfail`
+in `tests/upstream_xfail.py`, together with the reason. CI
+(`.github/workflows/tests.yml`) runs both on every push to `main` and on every pull
+request for Python 3.10–3.13, and publishing a tag only proceeds when they pass.
+
 ## Adding or modifying a patch
 
 ### Workflow

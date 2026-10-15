@@ -1,0 +1,33 @@
+name: "Tests"
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+    env:
+      UV_PYTHON: ${{ matrix.python-version }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+      - name: Install Python ${{ matrix.python-version }}
+        run: uv python install ${{ matrix.python-version }}
+      - name: Prepare Patched Treams
+        run: make fetch PYTHON="uv run --no-project python"
+      - name: Build and install
+        run: uv sync --reinstall-package treaaams
+      - name: Tests
+        run: make test
+      - name: Upstream treams tests
+        run: make test-upstream

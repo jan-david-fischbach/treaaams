@@ -1,0 +1,58 @@
+diff --git a/_build/treams_src/src/treaaams/sw.pyx b/src/treaaams/sw.pyx
+index fd54158..a682255 100644
+--- a/_build/treams_src/src/treaaams/sw.pyx
++++ b/src/treaaams/sw.pyx
+@@ -832,8 +832,8 @@ _periodic_to_pw_p = np.PyUFunc_FromFuncAndData(
+ )
+ 
+ 
+-def periodic_to_pw(kx, ky, kz, dir, pol, l, m, qol, area, poltype=None, *args, **kwargs):
+-    """periodic_to_pw(kx, ky, kz, pol, l, m, qol, area, helicity=True)
++def periodic_to_pw(kx, ky, kz, pol, l, m, qol, area, poltype=None, *args, direction=None, **kwargs):
++    """periodic_to_pw(kx, ky, kz, pol, l, m, qol, area, poltype=None, *, direction=None)
+ 
+     Convert periodic spherical wave to plane wave.
+ 
+@@ -843,29 +843,36 @@ def periodic_to_pw(kx, ky, kz, dir, pol, l, m, qol, area, poltype=None, *args, *
+     result.
+ 
+     The polarization values `0` and `1` refer to negative and positive helicity
+-    waves or, if ``helicity == False``, to TE and TM parity.
++    waves or to TE and TM parity.
+ 
+     Args:
+         kx (float, array_like): X component of destination mode wave vector
+         ky (float, array_like): Y component of destination mode wave vector
+         kz (float or complex, array_like): Z component of destination mode wave vector
+-        dir (int): up (1) or down (-1) direction of the plane waves expanded into
+         pol (int, array_like): Polarization of the destination mode
+         l (int, array_like): Degree of the source mode
+         m (int, array_like): Order of the source mode
+         qol (int, array_like): Polarization of the source mode
+         area (float, array_like): Unit cell area
+-        helicity (bool, optional): If true, helicity basis is assumed, else parity basis.
+-            Defaults to ``True``.
++        poltype (str, optional): Polarization type, defaults to ``config.POLTYPE``
++        direction (int, array_like, optional): Propagation direction of the
++            destination mode along the z axis, `1` for up and `-1` for down (at real
++            frequencies). Defaults to the sign of `kz` as in treams (`1` if
++            ``Im(kz) > 0`` or ``Im(kz) == 0 and Re(kz) >= 0``, else `-1`), which is
++            not analytic in `kz`. Pass it explicitly for complex frequencies.
+ 
+     Returns:
+         complex
+     """
++    if direction is None:
++        direction = np.where(
++            (np.imag(kz) > 0) | ((np.imag(kz) == 0) & (np.real(kz) >= 0)), 1, -1
++        )
+     poltype = config.POLTYPE if poltype is None else poltype
+     if poltype == "helicity":
+-        return _periodic_to_pw_h(kx, ky, kz, dir, pol, l, m, qol, area, *args, **kwargs)
++        return _periodic_to_pw_h(kx, ky, kz, direction, pol, l, m, qol, area, *args, **kwargs)
+     elif poltype == "parity":
+-        return _periodic_to_pw_p(kx, ky, kz, dir, pol, l, m, qol, area, *args, **kwargs)
++        return _periodic_to_pw_p(kx, ky, kz, direction, pol, l, m, qol, area, *args, **kwargs)
+     raise ValueError(f"invalid poltype '{poltype}'")
+ 
+ 
