@@ -11,29 +11,51 @@ index f0582c6..d26189c 100644
  
  def refractive_index(epsilon=1, mu=1, kappa=0):
      r"""Refractive index of a (chiral) medium.
-@@ -102,6 +102,16 @@ def pickmodes(out, in_):
+@@ -102,12 +102,30 @@ def pickmodes(out, in_):
  #         res[:, i, :] = wave_vec_z(kpar[0], kpar[1], ks)
  #     return res
  
 +def angled_sqrt(x, bc_angle=0.5*np.pi, nan_tolerance=0):
-+    arg = (bc_angle-np.pi)
-+    adjusted_angle = np.angle(x*np.exp(1j*arg))
++    r"""Square root with the branch cut along :math:`\arg x = -\text{bc_angle}`.
 +
-+    adjusted_angle = np.where(
-+        np.abs(adjusted_angle)<=(np.pi-nan_tolerance), 
-+        adjusted_angle, 
-+        np.nan)
-+    
-+    return np.sqrt(np.abs(x)) * np.exp(0.5j * (adjusted_angle - arg)) 
++    The result has :math:`\arg \sqrt{x} \in (-\text{bc_angle}/2, \pi - \text{bc_angle}/2]`.
++    The principal root is negated beyond the cut instead of rotating the argument, so
++    the result is exact wherever the principal root is (e.g. :math:`\sqrt{-1} = i` for
++    ``bc_angle = pi/2``). Values within ``nan_tolerance`` of the cut are set to NaN.
++    """
++    x = np.asarray(x, complex)
++    res = np.sqrt(x)
++    res = np.where(np.angle(x) <= -bc_angle, -res, res)
++    if nan_tolerance > 0:
++        dist = np.pi - np.abs(np.angle(x * np.exp(1j * bc_angle)))
++        res = np.where(dist < nan_tolerance, np.nan, res)
++    return res[()]
  
  def wave_vec_z(kx, ky, k):
-     r"""Z component of the wave vector with positive imaginary part.
-@@ -120,7 +130,7 @@ def wave_vec_z(kx, ky, k):
+-    r"""Z component of the wave vector with positive imaginary part.
++    r"""Z component of the wave vector.
+ 
+-    The result is :math:`k_z = \sqrt{k^2 - k_x^2 - k_y^2}` with
+-    :math:`\arg k_z \in \[ 0, \pi )`.
++    The result is :math:`k_z = \sqrt{k^2 - k_x^2 - k_y^2}` with the branch cut of the
++    square root along :math:`\arg (k^2 - k_x^2 - k_y^2) = -\text{BRANCH_CUT_SQRT_KZ}`
++    (see :func:`angled_sqrt`). The result is analytic in :math:`k` across the real axis.
++    For the default ``BRANCH_CUT_SQRT_KZ = pi/2`` and real arguments it equals the root
++    with :math:`\arg k_z \in [0, \pi)`.
+ 
+     Args:
+         kx (float, array_like): X component of the wave vector
+@@ -120,12 +138,7 @@ def wave_vec_z(kx, ky, k):
      kx = np.asarray(kx)
      ky = np.asarray(ky)
      k = np.asarray(k, complex)
 -    res = np.sqrt(k * k - kx * kx - ky * ky)
-+    res = angled_sqrt(k * k - kx * kx - ky * ky, bc_angle=config.BRANCH_CUT_SQRT_KZ)
-     if res.ndim == 0 and res.imag < 0:
-         res = -res
-     elif res.ndim > 0:
+-    if res.ndim == 0 and res.imag < 0:
+-        res = -res
+-    elif res.ndim > 0:
+-        res[np.imag(res) < 0] *= -1
+-    return res
++    return angled_sqrt(k * k - kx * kx - ky * ky, bc_angle=config.BRANCH_CUT_SQRT_KZ)
+ 
+ 
+ def firstbrillouin1d(kpar, b):
