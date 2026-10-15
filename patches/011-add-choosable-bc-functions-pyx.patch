@@ -12,7 +12,7 @@ index 66d07bf..1d60ba5 100644
      double complex ccos(double complex z)
      double complex cexp(double complex z)
      double complex cpow(double complex x, double complex y)
-@@ -67,6 +69,24 @@ cdef double abs(number_t x) nogil:
+@@ -67,6 +69,35 @@ cdef double abs(number_t x) nogil:
      elif number_t is double_complex:
          return cabs(x)
  
@@ -24,10 +24,21 @@ index 66d07bf..1d60ba5 100644
 +        return carg(x)
 +
 +cdef double complex angled_cpow(double complex base, double exponent, double branch_angle) nogil:
-+    cdef int sheet = (carg(base)>branch_angle)-1
-+    cdef double complex sheet_phase = cexp(CMPLX(0, 2*pi*sheet*exponent))
-+    
-+    return cpow(base,exponent) * sheet_phase
++    """Power with the branch cut along arg(base) = branch_angle.
++
++    The branch is the one containing the positive real axis: arg(base) is taken in
++    (branch_angle - 2 pi, branch_angle] for branch_angle >= 0 and in
++    (branch_angle, branch_angle + 2 pi] otherwise.
++    """
++    cdef double phase = carg(base)
++    cdef int sheet = 0
++    if branch_angle >= 0 and phase > branch_angle:
++        sheet = -1
++    elif branch_angle < 0 and phase <= branch_angle:
++        sheet = 1
++    if sheet == 0:
++        return cpow(base, exponent)
++    return cpow(base, exponent) * cexp(CMPLX(0, 2 * pi * sheet * exponent))
 +
 +cdef number_t angled_sqrt(number_t x, double branch_angle) nogil:
 +    if number_t is double:

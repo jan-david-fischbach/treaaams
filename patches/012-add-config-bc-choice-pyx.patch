@@ -9,7 +9,7 @@ index deebd5e..ba0c376 100644
 +from libc.math cimport pi
 +
  POLTYPE = "helicity"
-+BRANCH_CUT_SQRT_KZ = 0.5*pi
++BRANCH_CUT_SQRT_KZ = -0.5*pi
 +
 +cdef double BRANCH_CUT_INCGAMMA = 0.5*pi
 +cdef double BRANCH_CUT_CPOW     = -0.5*pi
