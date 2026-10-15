@@ -11,7 +11,7 @@ index d97d38a..4c00ede 100644
 -from treaaams.special._misc cimport SQPI, double_complex, exp, pow, sqrt
 +from numpy.math cimport INFINITY, NAN, PI
  
-+from treaaams.special._misc cimport SQPI, double_complex, exp, pow, sqrt, arg
++from treaaams.special._misc cimport SQPI, double_complex, exp, pow, sqrt, arg, minusonepow
 +cimport treaaams.config
  
  cdef extern from "<complex.h>" nogil:
@@ -24,7 +24,7 @@ index d97d38a..4c00ede 100644
  
  cdef number_t incgamma(double n, number_t z) nogil:
      r"""
-@@ -28,11 +31,24 @@ cdef number_t incgamma(double n, number_t z) nogil:
+@@ -28,11 +31,43 @@ cdef number_t incgamma(double n, number_t z) nogil:
  
          \Gamma(n, z) = \int_z^\infty t^{n - 1} \mathrm e^{-t} \mathrm dt
  
@@ -36,12 +36,31 @@ index d97d38a..4c00ede 100644
      """
 +    if number_t is double:
 +        return unshifted_incgamma(n, z)
-+    
-+    cdef float angle = treaaams.config.BRANCH_CUT_INCGAMMA #default: PI/2 angle of the branch cut
-+    cdef int sheet = (arg(z)>angle) #-1 for -PI/2 bc
-+    cdef double complex sheet_phase = cexp(CMPLX(0,2*PI*sheet*n))
-+    return sheet_phase*unshifted_incgamma(n, z)+(1-sheet_phase)*cs.gamma(n) # Based on DLMF: 8.2.9 <https://dlmf.nist.gov/8.2>
-+    
++
++    cdef double angle = treaaams.config.BRANCH_CUT_INCGAMMA #default: PI/2 angle of the branch cut
++    # Gamma(n, z e^{2 pi i sheet}) for z on the principal sheet: points beyond the
++    # rotated cut are reached by continuing across the negative real axis.
++    cdef int sheet = 0
++    if angle >= 0 and arg(z) > angle:
++        sheet = -1 # continued from below
++    elif angle < 0 and arg(z) <= angle:
++        sheet = 1 # continued from above
++    cdef number_t res = unshifted_incgamma(n, z)
++    cdef long twicen = <long>(2 * n)
++    cdef long nn, i
++    cdef double invfact = 1
++    if sheet == 0 or twicen > 0 and twicen % 2 == 0:
++        # no continuation needed, or positive integer order (entire function)
++        return res
++    if twicen % 2 != 0:
++        # half-integer order: DLMF 8.2.9 with exp(2 pi i sheet n) = -1
++        return 2 * cs.gamma(n) - res
++    # non-positive integer order: limit of DLMF 8.2.9, logarithmic cut (E_1 for n = 0)
++    nn = -twicen // 2
++    for i in range(2, nn + 1):
++        invfact /= i
++    return res - 2j * PI * sheet * minusonepow(nn) * invfact
++
 +cdef number_t unshifted_incgamma(double n, number_t z) nogil:
 +    r"""
 +    Implementation of incgamma with branchcut along the negative real axis.
@@ -50,7 +69,7 @@ index d97d38a..4c00ede 100644
      cdef long twicen = <long>(2 * n)
      if twicen != 2 * n:
          raise ValueError(f"{n} is neither integer nor half-integer")
-@@ -48,8 +64,8 @@ cdef number_t incgamma(double n, number_t z) nogil:
+@@ -48,8 +83,8 @@ cdef number_t incgamma(double n, number_t z) nogil:
      if twicen == 1:
          return SQPI * cs.erfc(sqrt(z))
      if twicen > 2:
