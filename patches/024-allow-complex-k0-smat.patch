@@ -1,0 +1,13 @@
+diff --git a/_build/treams_src/src/treaaams/_smatrix.py b/src/treaaams/_smatrix.py
+index 63d3280..ef393fa 100644
+--- a/_build/treams_src/src/treaaams/_smatrix.py
++++ b/src/treaaams/_smatrix.py
+@@ -19,7 +19,7 @@ class SMatrix(PhysicsArray):
+         shape = np.shape(self)
+         if len(shape) != 2 or shape[0] != shape[1]:
+             raise util.AnnotationError(f"invalid shape: '{shape}'")
+-        if not isinstance(self.k0, (int, float, np.floating, np.integer)):
++        if not isinstance(self.k0, (int, float, complex, np.floating, np.integer)):
+             raise util.AnnotationError("invalid k0")
+         if self.poltype is None:
+             self.poltype = config.POLTYPE
