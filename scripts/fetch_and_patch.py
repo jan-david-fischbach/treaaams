@@ -40,7 +40,7 @@ from pathlib import Path
 # Configuration
 # ---------------------------------------------------------------------------
 REPO = "https://github.com/tfp-photonics/treams"
-DEFAULT_VERSION = "0.4.6c5"          # ← bump when you want to track a new release
+DEFAULT_VERSION = "0.4.6c6"          # ← bump when you want to track a new release
 BUILD_DIR = Path("_build")
 PATCHES_DIR = Path("patches")
 
