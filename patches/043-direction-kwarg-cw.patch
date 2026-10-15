@@ -1,0 +1,68 @@
+diff --git a/_build/treams_src/src/treaaams/cw.pyx b/src/treaaams/cw.pyx
+index be5e16a..123f15c 100644
+--- a/_build/treams_src/src/treaaams/cw.pyx
++++ b/src/treaaams/cw.pyx
+@@ -436,7 +436,7 @@ ufunc_pw_types[19] = <char>np.NPY_CDOUBLE
+ ufunc_pw_data[0] = <void*>_cperiodic_to_pw[double]
+ ufunc_pw_data[1] = <void*>_cperiodic_to_pw[double_complex]
+ 
+-periodic_to_pw = np.PyUFunc_FromFuncAndData(
++_periodic_to_pw = np.PyUFunc_FromFuncAndData(
+     ufunc_pw_loops,
+     ufunc_pw_data,
+     ufunc_pw_types,
+@@ -444,8 +444,8 @@ periodic_to_pw = np.PyUFunc_FromFuncAndData(
+     9,
+     1,
+     0,
+-    "periodic_to_pw",
+-    """periodic_to_pw(kx, ky, kz, direction, pol, qz, m, qol, area)
++    "_periodic_to_pw",
++    """_periodic_to_pw(kx, ky, kz, direction, pol, qz, m, qol, area)
+ 
+ Convert periodic cylindrical wave to plane wave.
+ 
+@@ -475,6 +475,43 @@ Returns:
+ )
+ 
+ 
++def periodic_to_pw(kx, ky, kz, pol, qz, m, qol, area, *args, direction=None, **kwargs):
++    """periodic_to_pw(kx, ky, kz, pol, qz, m, qol, area, *, direction=None)
++
++    Convert periodic cylindrical wave to plane wave.
++
++    Returns the coefficient for the basis change in a periodic arrangement of cylindrical
++    modes to plane waves. For multiple positions only diagonal values (with respect to
++    the position) are returned.
++
++    The polarization values `0` and `1` refer to negative and positive helicity
++    waves or to TE and TM parity.
++
++    Args:
++        kx (float, array_like): X component of destination mode wave vector
++        ky (float, array_like): Y component of destination mode wave vector
++        kz (float or complex, array_like): Z component of destination mode wave vector
++        pol (int, array_like): Polarization of the destination mode
++        qz (float, array_like): Z component of the source mode
++        m (int, array_like): Order of the source mode
++        qol (int, array_like): Polarization of the source mode
++        area (float, array_like): Unit cell area
++        direction (int, array_like, optional): Propagation direction of the
++            destination mode along the y axis, `1` for positive and `-1` for negative
++            ky (at real frequencies). Defaults to the sign of `ky` as in treams (`1`
++            if ``Im(ky) > 0`` or ``Im(ky) == 0 and Re(ky) >= 0``, else `-1`), which is
++            not analytic in `ky`. Pass it explicitly for complex frequencies.
++
++    Returns:
++        complex
++    """
++    if direction is None:
++        direction = np.where(
++            (np.imag(ky) > 0) | ((np.imag(ky) == 0) & (np.real(ky) >= 0)), 1, -1
++        )
++    return _periodic_to_pw(kx, ky, kz, direction, pol, qz, m, qol, area, *args, **kwargs)
++
++
+ cdef double complex _cto_sw_h(long l, long m, long polpw, double kz, long mu, long polcw, double complex k) nogil:
+     cdef double complex costheta
+     if polpw == polcw == 0 or polpw == polcw == 1:
