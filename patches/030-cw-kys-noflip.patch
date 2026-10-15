@@ -2,14 +2,156 @@ diff --git a/_build/treams_src/src/treaaams/cw.pyx b/src/treaaams/cw.pyx
 index 43b4e54..99c912b 100644
 --- a/_build/treams_src/src/treaaams/cw.pyx
 +++ b/src/treaaams/cw.pyx
-@@ -320,9 +320,7 @@ cdef double complex _cperiodic_to_pw(double kx, number_t ky, double kzpw, long p
-     cdef double complex ky_s = ky
+@@ -315,14 +315,12 @@ Returns:
+ )
+ 
+ 
+-cdef double complex _cperiodic_to_pw(double kx, number_t ky, double kzpw, long polpw, double kzcw, long m, long polcw, double a) nogil:
++cdef double complex _cperiodic_to_pw(double kx, number_t ky, double kzpw, long direction, long polpw, double kzcw, long m, long polcw, double a) nogil:
+     cdef number_t krho = sqrt(kx * kx + ky * ky)
+-    cdef double complex ky_s = ky
++    cdef double complex ky_s = ky * direction # 1 for up -1 else
      if (polcw == polpw == 0 or polcw == polpw == 1) and kzcw == kzpw:
          if ky_s == 0:
--            ky_s = 1e-20 + 1e-20j
+             ky_s = 1e-20 + 1e-20j
 -        elif cimag(ky_s) < 0 or (cimag(ky_s) == 0 and creal(ky_s) < 0):
 -            ky_s = -ky_s
-+            ky_s = 1e-20 + 1e-20j 
          if krho == 0:
              return 2 * cpow(-1j, m) / (abs(a) * ky_s)
          return 2 * cpow((-1j * kx + ky) / krho, m) / (abs(a) * ky_s)
+@@ -342,18 +340,20 @@ cdef void _loop_periodic_d(char **args, np.npy_intp *dims, np.npy_intp *steps, v
+     cdef char *ip5 = args[5]
+     cdef char *ip6 = args[6]
+     cdef char *ip7 = args[7]
+-    cdef char *op0 = args[8]
++    cdef char *ip8 = args[8]
++    cdef char *op0 = args[9]
+     cdef double complex ov0
+     for i in range(n):
+-        ov0 = (<double complex(*)(double, double, double, long, double, long, long, double) nogil>func)(
++        ov0 = (<double complex(*)(double, double, double, long, long, double, long, long, double) nogil>func)(
+             <double>(<double*>ip0)[0],
+             <double>(<double*>ip1)[0],
+             <double>(<double*>ip2)[0],
+             <long>(<long*>ip3)[0],
+-            <double>(<double*>ip4)[0],
+-            <long>(<long*>ip5)[0],
++            <long>(<long*>ip4)[0],
++            <double>(<double*>ip5)[0],
+             <long>(<long*>ip6)[0],
+-            <double>(<double*>ip7)[0],
++            <long>(<long*>ip7)[0],
++            <double>(<double*>ip8)[0],
+         )
+         (<double complex*>op0)[0] = <double complex>ov0
+         ip0 += steps[0]
+@@ -364,7 +364,8 @@ cdef void _loop_periodic_d(char **args, np.npy_intp *dims, np.npy_intp *steps, v
+         ip5 += steps[5]
+         ip6 += steps[6]
+         ip7 += steps[7]
+-        op0 += steps[8]
++        ip8 += steps[8]
++        op0 += steps[9]
+ 
+ 
+ cdef void _loop_periodic_D(char **args, np.npy_intp *dims, np.npy_intp *steps, void *data) nogil:
+@@ -378,18 +379,20 @@ cdef void _loop_periodic_D(char **args, np.npy_intp *dims, np.npy_intp *steps, v
+     cdef char *ip5 = args[5]
+     cdef char *ip6 = args[6]
+     cdef char *ip7 = args[7]
+-    cdef char *op0 = args[8]
++    cdef char *ip8 = args[8]
++    cdef char *op0 = args[9]
+     cdef double complex ov0
+     for i in range(n):
+-        ov0 = (<double complex(*)(double, double complex, double, long, double, long, long, double) nogil>func)(
++        ov0 = (<double complex(*)(double, double complex, double, long, long, double, long, long, double) nogil>func)(
+             <double>(<double*>ip0)[0],
+             <double complex>(<double complex*>ip1)[0],
+             <double>(<double*>ip2)[0],
+             <long>(<long*>ip3)[0],
+-            <double>(<double*>ip4)[0],
+-            <long>(<long*>ip5)[0],
++            <long>(<long*>ip4)[0],
++            <double>(<double*>ip5)[0],
+             <long>(<long*>ip6)[0],
+-            <double>(<double*>ip7)[0],
++            <long>(<long*>ip7)[0],
++            <double>(<double*>ip8)[0],
+         )
+         (<double complex*>op0)[0] = <double complex>ov0
+         ip0 += steps[0]
+@@ -400,12 +403,13 @@ cdef void _loop_periodic_D(char **args, np.npy_intp *dims, np.npy_intp *steps, v
+         ip5 += steps[5]
+         ip6 += steps[6]
+         ip7 += steps[7]
+-        op0 += steps[8]
++        ip8 += steps[8]
++        op0 += steps[9]
+ 
+ 
+ cdef np.PyUFuncGenericFunction ufunc_pw_loops[2]
+ cdef void *ufunc_pw_data[2]
+-cdef char ufunc_pw_types[2 * 9]
++cdef char ufunc_pw_types[2 * 10]
+ 
+ ufunc_pw_loops[0] = <np.PyUFuncGenericFunction>_loop_periodic_d
+ ufunc_pw_loops[1] = <np.PyUFuncGenericFunction>_loop_periodic_D
+@@ -413,20 +417,22 @@ ufunc_pw_types[0] = <char>np.NPY_DOUBLE
+ ufunc_pw_types[1] = <char>np.NPY_DOUBLE
+ ufunc_pw_types[2] = <char>np.NPY_DOUBLE
+ ufunc_pw_types[3] = <char>np.NPY_LONG
+-ufunc_pw_types[4] = <char>np.NPY_DOUBLE
+-ufunc_pw_types[5] = <char>np.NPY_LONG
++ufunc_pw_types[4] = <char>np.NPY_LONG
++ufunc_pw_types[5] = <char>np.NPY_DOUBLE
+ ufunc_pw_types[6] = <char>np.NPY_LONG
+-ufunc_pw_types[7] = <char>np.NPY_DOUBLE
+-ufunc_pw_types[8] = <char>np.NPY_CDOUBLE
+-ufunc_pw_types[9] = <char>np.NPY_DOUBLE
+-ufunc_pw_types[10] = <char>np.NPY_CDOUBLE
+-ufunc_pw_types[11] = <char>np.NPY_DOUBLE
+-ufunc_pw_types[12] = <char>np.NPY_LONG
+-ufunc_pw_types[13] = <char>np.NPY_DOUBLE
++ufunc_pw_types[7] = <char>np.NPY_LONG
++ufunc_pw_types[8] = <char>np.NPY_DOUBLE
++ufunc_pw_types[9] = <char>np.NPY_CDOUBLE
++ufunc_pw_types[10] = <char>np.NPY_DOUBLE
++ufunc_pw_types[11] = <char>np.NPY_CDOUBLE
++ufunc_pw_types[12] = <char>np.NPY_DOUBLE
++ufunc_pw_types[13] = <char>np.NPY_LONG
+ ufunc_pw_types[14] = <char>np.NPY_LONG
+-ufunc_pw_types[15] = <char>np.NPY_LONG
+-ufunc_pw_types[16] = <char>np.NPY_DOUBLE
+-ufunc_pw_types[17] = <char>np.NPY_CDOUBLE
++ufunc_pw_types[15] = <char>np.NPY_DOUBLE
++ufunc_pw_types[16] = <char>np.NPY_LONG
++ufunc_pw_types[17] = <char>np.NPY_LONG
++ufunc_pw_types[18] = <char>np.NPY_DOUBLE
++ufunc_pw_types[19] = <char>np.NPY_CDOUBLE
+ ufunc_pw_data[0] = <void*>_cperiodic_to_pw[double]
+ ufunc_pw_data[1] = <void*>_cperiodic_to_pw[double_complex]
+ 
+@@ -435,11 +441,11 @@ periodic_to_pw = np.PyUFunc_FromFuncAndData(
+     ufunc_pw_data,
+     ufunc_pw_types,
+     2,
+-    8,
++    9,
+     1,
+     0,
+     "periodic_to_pw",
+-    """periodic_to_pw(kx, ky, kz, pol, qz, m, qol, area)
++    """periodic_to_pw(kx, ky, kz, direction, pol, qz, m, qol, area)
+ 
+ Convert periodic cylindrical wave to plane wave.
+ 
+@@ -454,6 +460,8 @@ Args:
+     kx (float, array_like): X component of destination mode wave vector
+     ky (float, array_like): Y component of destination mode wave vector
+     kz (float or complex, array_like): Z component of destination mode wave vector
++    direction (int, array_like): Propagation direction of the destination mode along
++        the y axis, `1` for positive ky and `-1` for negative ky (at real frequencies)
+     pol (int, array_like): Polarization of the destination mode
+     qz (float, array_like): Z component of the source mode
+     m (int, array_like): Order of the source mode
