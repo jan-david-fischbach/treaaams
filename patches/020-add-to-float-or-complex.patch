@@ -2,23 +2,18 @@ diff --git a/_build/treams_src/src/treaaams/_core.py b/src/treaaams/_core.py
 index 118bcf2..3094db2 100644
 --- a/_build/treams_src/src/treaaams/_core.py
 +++ b/src/treaaams/_core.py
-@@ -1100,6 +1100,19 @@ class PlaneWaveBasisByComp(PlaneWaveBasis):
+@@ -1100,6 +1100,14 @@ class PlaneWaveBasisByComp(PlaneWaveBasis):
  def _raise_basis_error(*args):
      raise TypeError("'basis' must be BasisSet")
  
-+def to_float_or_complex(k0):
-+    if isinstance(k0, tuple):
-+        k0 = np.array(k0)
++def to_float_or_complex(x):
++    x = np.array(x)
++    if x.ndim == 0:
++        return complex(x) if np.iscomplexobj(x) else float(x)
 +
-+    if isinstance(k0, np.ndarray):
-+        if np.iscomplexobj(k0):
-+            return k0
-+        else:
-+            return k0.astype(float)
-+
-+    if np.iscomplexobj(k0):
-+        return complex(k0)
-+    return float(k0)
++    if np.iscomplexobj(x):
++        return x
++    return x.astype(float)
  
  class PhysicsDict(util.AnnotationDict):
      """Physics dictionary.

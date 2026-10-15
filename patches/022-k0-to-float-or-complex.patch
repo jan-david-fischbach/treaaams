@@ -2,7 +2,7 @@ diff --git a/_build/treams_src/src/treaaams/_core.py b/src/treaaams/_core.py
 index 42f5d22..c440bf7 100644
 --- a/_build/treams_src/src/treaaams/_core.py
 +++ b/src/treaaams/_core.py
-@@ -1140,7 +1140,10 @@ class PhysicsDict(util.AnnotationDict):
+@@ -1135,7 +1135,10 @@ class PhysicsDict(util.AnnotationDict):
              lambda x: isinstance(x, BasisSet),
              _raise_basis_error,
          ),
