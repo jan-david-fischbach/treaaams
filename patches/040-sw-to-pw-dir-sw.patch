@@ -100,7 +100,11 @@ index a2f74a8..0746afa 100644
  
  
  cdef np.PyUFuncGenericFunction ufunc_pw_loops[2]
-@@ -778,6 +784,7 @@ cdef char ufunc_pw_types[2 * 9]
+@@ -775,9 +781,10 @@ cdef np.PyUFuncGenericFunction ufunc_pw_loops[2]
+ cdef void *ufunc_pw_h_data[2]
+ cdef void *ufunc_pw_p_data[2]
+-cdef char ufunc_pw_types[2 * 9]
++cdef char ufunc_pw_types[2 * 10]
  
  ufunc_pw_loops[0] = <np.PyUFuncGenericFunction>_loop_periodic_d
  ufunc_pw_loops[1] = <np.PyUFuncGenericFunction>_loop_periodic_D
