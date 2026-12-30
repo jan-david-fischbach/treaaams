@@ -10,7 +10,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "treaaams"
-version = "0.4.6c6"
+version = "0.4.6c7"
 description = "Derivative of treams with complex frequency support"
 readme = "README.md"
 requires-python = ">=3.10"
